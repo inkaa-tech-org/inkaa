@@ -1,0 +1,21 @@
+# Dependencies & build artefacts
+node_modules/
+dist/
+.build/
+.backups/
+.astro/
+reports/
+playwright-report/
+test-results/
+
+# Local environment & OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Local agent & tool caches
+.impeccable/
+.agent/
+.agents/

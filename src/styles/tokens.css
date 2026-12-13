@@ -1,0 +1,73 @@
+:root {
+  --inkaa-midnight: #101d2c;
+  --inkaa-ivory: #f4f2ec;
+
+  /* Derived tonal scale (exclusively Midnight + Ivory mixtures) */
+  --inkaa-midnight-90: color-mix(in srgb, #101d2c 90%, #f4f2ec);
+  --inkaa-midnight-75: color-mix(in srgb, #101d2c 75%, #f4f2ec);
+  --inkaa-midnight-50: color-mix(in srgb, #101d2c 50%, #f4f2ec);
+  --inkaa-midnight-20: color-mix(in srgb, #101d2c 20%, #f4f2ec);
+  --inkaa-midnight-08: color-mix(in srgb, #101d2c 8%, #f4f2ec);
+
+  --inkaa-ivory-85: color-mix(in srgb, #f4f2ec 85%, #101d2c);
+  --inkaa-ivory-72: color-mix(in srgb, #f4f2ec 72%, #101d2c);
+  --inkaa-ivory-45: color-mix(in srgb, #f4f2ec 45%, #101d2c);
+  --inkaa-ivory-18: color-mix(in srgb, #f4f2ec 18%, #101d2c);
+  --inkaa-ivory-08: color-mix(in srgb, #f4f2ec 8%, #101d2c);
+
+  /* Alpha tokens for layered overlays and hairlines */
+  --inkaa-midnight-alpha-88: color-mix(in srgb, #101d2c 88%, transparent);
+  --inkaa-midnight-alpha-24: color-mix(in srgb, #101d2c 24%, transparent);
+  --inkaa-midnight-alpha-12: color-mix(in srgb, #101d2c 12%, transparent);
+  --inkaa-ivory-alpha-92: color-mix(in srgb, #f4f2ec 92%, transparent);
+  --inkaa-ivory-alpha-24: color-mix(in srgb, #f4f2ec 24%, transparent);
+  --inkaa-ivory-alpha-12: color-mix(in srgb, #f4f2ec 12%, transparent);
+
+  /* Layout & Motion */
+  --header-height: 4.5rem;
+  --container-max: 90rem;
+  --gutter-inline: clamp(1rem, 3.2vw, 3.5rem);
+  --grid-gap: clamp(1rem, 1.5vw, 1.75rem);
+  --ease-horizon: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 360ms;
+  --duration-slow: 700ms;
+
+  /* Semantic defaults (light surface: Warm Ivory ground, Midnight Blue ink) */
+  --surface-bg: var(--inkaa-ivory);
+  --surface-fg: var(--inkaa-midnight);
+  --surface-muted: var(--inkaa-midnight-75);
+  --surface-subtle: var(--inkaa-midnight-08);
+  --surface-border: var(--inkaa-midnight-20);
+  --surface-border-strong: var(--inkaa-midnight-50);
+  --focus-ring: var(--inkaa-midnight);
+  --focus-offset-bg: var(--inkaa-ivory);
+  --selection-bg: var(--inkaa-midnight);
+  --selection-fg: var(--inkaa-ivory);
+}
+
+[data-surface='light'] {
+  --surface-bg: var(--inkaa-ivory);
+  --surface-fg: var(--inkaa-midnight);
+  --surface-muted: var(--inkaa-midnight-75);
+  --surface-subtle: var(--inkaa-midnight-08);
+  --surface-border: var(--inkaa-midnight-20);
+  --surface-border-strong: var(--inkaa-midnight-50);
+  --focus-ring: var(--inkaa-midnight);
+  --focus-offset-bg: var(--inkaa-ivory);
+  --selection-bg: var(--inkaa-midnight);
+  --selection-fg: var(--inkaa-ivory);
+}
+
+[data-surface='dark'] {
+  --surface-bg: var(--inkaa-midnight);
+  --surface-fg: var(--inkaa-ivory);
+  --surface-muted: var(--inkaa-ivory-72);
+  --surface-subtle: var(--inkaa-ivory-08);
+  --surface-border: var(--inkaa-ivory-18);
+  --surface-border-strong: var(--inkaa-ivory-45);
+  --focus-ring: var(--inkaa-ivory);
+  --focus-offset-bg: var(--inkaa-midnight);
+  --selection-bg: var(--inkaa-ivory);
+  --selection-fg: var(--inkaa-midnight);
+}

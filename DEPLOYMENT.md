@@ -1,0 +1,57 @@
+# Deployment & Pre-Release Operations (`DEPLOYMENT.md`)
+
+> **Private Pre-Release Notice:** Do **not** deploy this website to a public host, configure public DNS, or push code to a public repository without explicit authorisation from the INKAA owner.
+
+---
+
+## 1. Build Output & Static Hosting Model
+
+Running `pnpm build` emits a pure static bundle into `dist/` with external styles, hashed JavaScript and no source maps.
+
+Any static edge platform supporting custom response headers and clean-URL HTML resolution (such as Cloudflare Pages or equivalent static hosting) can serve `dist/` directly without a Node.js runtime server in production.
+
+---
+
+## 2. Environment Variables
+
+Set these variables **before** running `pnpm prepare:assets` and `pnpm build` (since `scripts/build.mjs`, `SeoHead.tsx`, `public/robots.txt`, `public/_headers`, and `src/pages/Contact.tsx` bake public values at build time):
+
+| Variable                    | Default              | Production Requirement                                                                                            |
+| --------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL`           | `https://inkaa.tech` | Canonical HTTPS origin (`https://inkaa.tech`, no trailing slash)                                                  |
+| `PUBLIC_CONTACT_ENDPOINT`   | Unset (`""`)         | HTTPS URL of the approved enquiry intake endpoint; updates CSP `connect-src` & `form-action` automatically        |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Unset (`""`)         | Optional Cloudflare Turnstile site key; permits `https://challenges.cloudflare.com` in `script-src` & `frame-src` |
+
+> **Important:** Because `scripts/prepare-assets.mjs` writes `public/robots.txt`, `public/llms.txt`, and `public/_headers` using `PUBLIC_SITE_URL`, `PUBLIC_CONTACT_ENDPOINT`, and `PUBLIC_TURNSTILE_SITE_KEY`, `pnpm build` executes `prepare-assets` and `generate-og` before bundling so `dist/` always reflects the active environment variables.
+
+---
+
+## 3. Static Host Headers (`public/_headers`)
+
+`pnpm prepare:assets` generates `public/_headers` (copied verbatim to `dist/_headers`) from `src/lib/csp.mjs`:
+
+- Applies `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, and strict `Content-Security-Policy` (including `frame-ancestors 'none'` and `upgrade-insecure-requests`) on `/*`.
+- Applies `Cache-Control: public, max-age=31536000, immutable` on `/assets/*` and `/fonts/*`, and `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on `/scenes/*`.
+
+If your hosting provider does not read `_headers` files natively, mirror every header rule in `src/lib/csp.mjs` into the host's edge header configuration. Netlify configuration is provided in `netlify.toml` (`command = "pnpm build"`, `publish = "dist"`, `pretty_urls = true`).
+
+---
+
+## 4. Clean URLs & 404 Handling
+
+- The build generates flat HTML files for interior routes (`dist/<route>.html`) alongside `dist/index.html` and `dist/404.html`. Canonical URLs omit trailing slashes except at the root, preventing directory trailing-slash redirects on Netlify.
+- Locally, `pnpm preview` (`scripts/preview-server.mjs`) resolves clean routes with HTTP `200`, serves `/404` and unknown paths using `dist/404.html` with HTTP status **`404`**, and injects exact production security headers (omitting `upgrade-insecure-requests` on local `http://`).
+- Ensure the production static host serves `404.html` with HTTP status `404` (never `200`) for unknown routes.
+
+---
+
+## 5. Build & Pre-Deploy Sequence
+
+```bash
+pnpm install
+pnpm prepare:assets
+pnpm generate:og
+pnpm verify
+pnpm audit:deps
+pnpm test:lighthouse
+```

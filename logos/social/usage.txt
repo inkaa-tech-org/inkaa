@@ -1,0 +1,30 @@
+INKAA SOCIAL MEDIA
+
+Default profile photo
+Use inkaa-profile-primary-1024.png across Instagram, LinkedIn, X, YouTube,
+Facebook and WhatsApp Business. This is a recommended common master, not a
+claim about each platform's preferred pixel size.
+Use inkaa-profile-primary-400.png where a 400-pixel export is requested.
+Upload the square file. Its centred symbol has room for a circular crop.
+Keep the same midnight-blue profile colour across the company's accounts.
+The light variant is available for specific ivory-background applications.
+
+Covers
+LinkedIn Company Page: inkaa-cover-linkedin-company.png (1512 x 256).
+X: inkaa-cover-x.png (1500 x 500).
+YouTube: inkaa-cover-youtube.png (2560 x 1440).
+YouTube artwork is inside the central 1000 x 250 pixels so the mark and name
+fit within the central safe area when the banner is cropped for smaller devices.
+PNG and JPG uploads are provided. SVG files are editable vector masters.
+Preview the final crop in each platform's upload interface.
+
+Posts and video
+Use the transparent ivory symbol over midnight blue or a dark image area.
+Use the transparent midnight symbol over warm ivory or a light image area.
+Use the full horizontal logo when the company name needs to be readable.
+Leave one-quarter of the symbol diameter clear around the artwork.
+
+Official upload references, checked December 6, 2026
+LinkedIn https://www.linkedin.com/help/linkedin/answer/a563309
+X https://help.x.com/en/managing-your-account/how-to-customize-your-profile
+YouTube https://support.google.com/youtube/answer/10456525?hl=en

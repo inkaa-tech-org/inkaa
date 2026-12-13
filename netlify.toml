@@ -1,0 +1,11 @@
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  COREPACK_ENABLE_STRICT = "0"
+  PUBLIC_SITE_URL = "https://inkaa.tech"
+
+[build.processing.html]
+  pretty_urls = true

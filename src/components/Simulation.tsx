@@ -1,0 +1,96 @@
+// An isometric relief model for the research chapter. Light comes from the upper left.
+export function Simulation() {
+  const n = 16;
+  const point = (a: number, b: number) => {
+    const x = a / n,
+      y = b / n;
+    const ridge = (u: number, v: number, r: number) => Math.exp(-((x - u) ** 2 + (y - v) ** 2) / r);
+    const rise =
+      109 * ridge(0.24, 0.39, 0.033) +
+      68 * ridge(0.01, 0.14, 0.02) +
+      124 * ridge(0.78, 0.25, 0.03) +
+      56 * ridge(0.95, 0.57, 0.038) +
+      66 * ridge(0.35, 0.86, 0.02);
+    return [
+      320 + (a - b) * 18,
+      110 + (a + b) * 8.6 - Math.round(rise + Math.sin(a * 2.3 + b * 3.3) * rise * 0.13),
+    ];
+  };
+  const rows = Array.from({ length: n }, (_, i) => i);
+  return (
+    <svg className="relief" viewBox="0 0 640 500" aria-hidden="true" fill="#101D2C">
+      <defs>
+        <linearGradient id="bed" x2=".8" y2=".4">
+          <stop stopColor="#F4F2EC" stopOpacity=".7" />
+          <stop offset="1" stopColor="#F4F2EC" stopOpacity=".08" />
+        </linearGradient>
+      </defs>
+      {[76, 47, 18].map((dy, i) => (
+        <g key={dy} transform={'translate(0 ' + dy + ')'}>
+          <path d="M32 247.6 320 110 608 247.6v11L320 396.2 32 258.6Z" stroke="url(#bed)" />
+          <path
+            d="M32 247.6 320 110 608 247.6 320 385.2Z"
+            fill="url(#bed)"
+            opacity={0.24 + i * 0.12}
+          />
+        </g>
+      ))}
+      <g className="relief-top">
+        {rows.map((i) => (
+          <g key={i}>
+            {rows.map((j) => {
+              const [a, b, c, d] = [
+                point(i, j),
+                point(i + 1, j),
+                point(i + 1, j + 1),
+                point(i, j + 1),
+              ];
+              const face = (p: number[], q: number[], r: number[], amount: number) => (
+                <path
+                  d={'M' + p + 'L' + q + ' ' + r + 'Z'}
+                  fill="#F4F2EC"
+                  opacity={Math.min(0.98, Math.max(0.035, amount))}
+                />
+              );
+              return (
+                <g key={j}>
+                  <path d={'M' + a + 'L' + b + ' ' + c + ' ' + d + 'Z'} />
+                  {face(
+                    a,
+                    b,
+                    d,
+                    0.5 + (d[1] - b[1]) * 0.021 + (a[1] - 110 - (i + j) * 8.6) * -0.002
+                  )}
+                  {face(c, b, d, 0.27 + (d[1] - b[1]) * 0.018 + (c[1] - a[1]) * 0.008)}
+                  {j === n - 1 && (
+                    <path
+                      d={'M' + d + 'L' + c + 'V' + (135 + (i + j + 2) * 8.6) + 'l-18 -8.6Z'}
+                      stroke="url(#bed)"
+                      fill="#101D2C"
+                    />
+                  )}
+                  {i === n - 1 && (
+                    <path
+                      d={'M' + b + 'L' + c + 'V' + (135 + (i + j + 2) * 8.6) + 'l18 -8.6Z'}
+                      stroke="url(#bed)"
+                      fill="#101D2C"
+                    />
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        ))}
+        <path
+          d="M110 279l79-45 40 1 42 10 42-25 38 1 37-29 31-70"
+          stroke="#F4F2EC"
+          strokeWidth="3.5"
+          strokeDasharray="3 7"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path d="M419 123V64l35 10-35 11" fill="#F4F2EC" stroke="#F4F2EC" strokeWidth="3" />
+      </g>
+    </svg>
+  );
+}

@@ -1,0 +1,13 @@
+{
+  "midnight": "#101D2C",
+  "ivory": "#F4F2EC",
+  "contrast_ratio": 15.2,
+  "light": {
+    "background": "#F4F2EC",
+    "foreground": "#101D2C"
+  },
+  "dark": {
+    "background": "#101D2C",
+    "foreground": "#F4F2EC"
+  }
+}

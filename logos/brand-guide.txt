@@ -1,0 +1,50 @@
+INKAA BRAND GUIDE
+
+The approved Horizon flare symbol and lowercase Avenir Next Demi Bold wordmark.
+The flare is a transparent cutout through the circle. All logo SVG text is outlined.
+
+PRIMARY PALETTE
+Midnight Blue #101D2C | RGB 16, 29, 44
+Warm Ivory #F4F2EC | RGB 244, 242, 236
+Use midnight blue wherever the brand calls for black, including dark-mode
+backgrounds. Use warm ivory wherever it calls for white, including light-mode
+backgrounds and text on midnight blue.
+Calculated contrast between the two colours is 15.20:1.
+
+CSS TOKENS
+--inkaa-midnight: #101D2C;
+--inkaa-ivory: #F4F2EC;
+Light mode: background var(--inkaa-ivory); color var(--inkaa-midnight);
+Dark mode: background var(--inkaa-midnight); color var(--inkaa-ivory);
+
+TYPOGRAPHY
+Logo wordmark: Avenir Next Demi Bold, converted to outlines.
+The font file is not included. The exported artwork is self-contained.
+
+FILES
+logos/ contains horizontal, stacked, icon and wordmark compositions.
+Each has midnight, ivory, black and white artwork.
+SVG, EPS and the PDF reference contain vector paths.
+PNG exports have transparent backgrounds, at widths of 256, 512, 1024 and 2048.
+WebP is lossless with transparency. JPG uses the matching solid background.
+Size labels specify width. Proportions determine height.
+digital/ contains light and dark SVG/ICO favicons and square PNG icons.
+Use icon-dark-180.png for an Apple touch icon. The manifest uses dark icons.
+The PDF reference uses RGB brand colours. Ask the printer for profile-specific
+CMYK conversion and a proof for the intended ink and stock.
+
+SPACING AND SIZE
+Allow at least one-quarter of the symbol diameter around the complete logo.
+Recommended minimum horizontal logo width is 180 CSS pixels.
+Recommended standalone symbol diameter is 24 CSS pixels.
+Use the dedicated favicon at 16 pixels and inspect at actual display size.
+Keep the flare opening transparent and preserve the artwork proportions.
+Set the ivory logo on midnight blue and the midnight logo on warm ivory.
+
+LOGO STORY
+
+In Telugu, inkaa means “more.” For INKAA, that word expresses the drive to look beyond today’s limits and build what comes next.
+
+The circle represents the horizon of current knowledge. The flare opens through its edge, turning an unseen possibility into a clear direction. Its light stands for insight, its outward movement for progress.
+
+For a deep-tech defence company, “more” carries purpose - greater awareness, stronger capabilities, and better protection for people who depend on the technology. The mark captures that pursuit in one gesture - a breakthrough at the edge of what is possible.

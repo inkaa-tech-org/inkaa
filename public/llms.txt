@@ -1,0 +1,45 @@
+# INKAA
+
+> INKAA (meaning "more" in Telugu, ఇంకా) is an early-stage deep-technology organisation developing robotics, autonomy, and intelligent systems across five physical domains—beginning on land.
+
+## Key Facts
+
+- Tagline: Beyond human limits. / Beyond the horizon.
+- Current Engineering Focus: Land (autonomous terrestrial mobility, terrain perception, and resilient field robotics).
+- Long-Term Aspirations: Sky, Water, Space, and Underground (research directions; not commercial products).
+- Research Approach: Simulation-first falsification before physical trials, with clear human authority and safety limits.
+
+## Public Pages
+
+- Home: https://inkaa.tech/
+- Domains Overview: https://inkaa.tech/domains
+- Land (Active Focus): https://inkaa.tech/domains/land
+- Sky (Long-Term Research): https://inkaa.tech/domains/sky
+- Water (Long-Term Research): https://inkaa.tech/domains/water
+- Space (Long-Term Research): https://inkaa.tech/domains/space
+- Underground (Long-Term Research): https://inkaa.tech/domains/underground
+- Technology Overview: https://inkaa.tech/technology
+- Autonomy: https://inkaa.tech/technology/autonomy
+- Robotics: https://inkaa.tech/technology/robotics
+- Intelligence: https://inkaa.tech/technology/intelligence
+- Simulation: https://inkaa.tech/technology/simulation
+- Research: https://inkaa.tech/research
+- Applications Overview: https://inkaa.tech/applications
+- Industrial Logistics: https://inkaa.tech/applications/industrial-logistics
+- Infrastructure: https://inkaa.tech/applications/infrastructure
+- Emergency Response: https://inkaa.tech/applications/emergency-response
+- Defence and Security: https://inkaa.tech/applications/defence-and-security
+- Company: https://inkaa.tech/company
+- Our Story: https://inkaa.tech/company/our-story
+- Principles: https://inkaa.tech/company/principles
+- Insights: https://inkaa.tech/insights
+- Contact: https://inkaa.tech/contact
+- Privacy: https://inkaa.tech/privacy
+- Terms: https://inkaa.tech/terms
+- Accessibility: https://inkaa.tech/accessibility
+- Security: https://inkaa.tech/security
+
+## Machine-Readable Endpoints
+
+- Sitemap Index: https://inkaa.tech/sitemap-index.xml
+- Robots Policy: https://inkaa.tech/robots.txt

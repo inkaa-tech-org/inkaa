@@ -1,0 +1,120 @@
+@import 'tailwindcss' source('../');
+@import './tokens.css';
+@import './grid.css';
+@import './typography.css';
+@import './header.css';
+@import './contact.css';
+@import '../components/contact/ContactForm.css';
+@import './site.css';
+@import './cinema.css';
+@import './flight.css';
+@import './orbit.css';
+
+@theme {
+  --color-*: initial;
+  --color-midnight: #101d2c;
+  --color-ivory: #f4f2ec;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-telugu: 'Noto Sans Telugu', sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--inkaa-ivory);
+    color: var(--inkaa-midnight);
+    scrollbar-color: var(--inkaa-midnight-50) var(--inkaa-ivory);
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: var(--font-sans);
+    background-color: var(--surface-bg);
+    color: var(--surface-fg);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--surface-fg);
+    overflow-x: clip;
+  }
+
+  [data-surface] {
+    background-color: var(--surface-bg);
+    color: var(--surface-fg);
+    scrollbar-color: var(--surface-border-strong) var(--surface-bg);
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px var(--focus-offset-bg);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--surface-border);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--inkaa-midnight);
+  color: var(--inkaa-ivory);
+  border: 1px solid var(--inkaa-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--duration-fast) var(--ease-horizon);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--inkaa-ivory);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--inkaa-midnight);
+}
+
+.honeypot-field {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
