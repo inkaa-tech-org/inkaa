@@ -28,7 +28,17 @@
 .model-stage canvas:active {
   cursor: grabbing;
 }
-.terrain-controls:not([hidden]) {
+/* Reserve the controls' final space before the viewer loads so scrolling
+   past this section never changes the height of the rest of the document. */
+[data-terrain]:not(.interactive) .terrain-controls {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  [data-terrain] .terrain-controls {
+    display: none;
+  }
+}
+.terrain-controls {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,6 +51,7 @@
   text-transform: uppercase;
 }
 .terrain-controls output {
+  min-width: 7.6em;
   margin-inline: auto 1rem;
   font-variant-numeric: tabular-nums;
 }
@@ -65,7 +76,7 @@
   color: var(--inkaa-midnight);
 }
 @media (max-width: 1190px) {
-  .terrain-controls:not([hidden]) {
+  .terrain-controls {
     display: grid;
     grid-template-columns: 44px 44px auto auto;
   }

@@ -14,6 +14,7 @@ export function startQuality() {
     samples = 0,
     slow = 0,
     strong = 0,
+    upgrade = 0,
     cooldown = 0;
   function set(light: boolean) {
     const root = document.documentElement;
@@ -38,18 +39,34 @@ export function startQuality() {
     if (slow >= 9) {
       strong = 0;
       set(true);
-    } else if (!modest && slow <= 2) {
-      if (++strong >= 2) set(false);
+    } else if (!modest && !small.matches && compact() && slow <= 2) {
+      if (++strong >= 2) {
+        // Never resize every canvas to a larger backing store mid-gesture.
+        upgrade = window.setTimeout(() => {
+          if (!small.matches && !document.hidden) set(false);
+          upgrade = 0;
+        }, 350);
+      }
     } else strong = 0;
     sampling = false;
     cooldown = time + 1700;
   }
   function check() {
+    if (upgrade) {
+      clearTimeout(upgrade);
+      upgrade = 0;
+    }
+    if (modest || small.matches) return;
     if (sampling || document.hidden || reduced.matches || performance.now() < cooldown) return;
     last = samples = slow = 0;
     sampling = true;
     requestAnimationFrame(sample);
   }
+  small.addEventListener('change', () => {
+    strong = 0;
+    set(modest || small.matches);
+    check();
+  });
   set(modest || small.matches);
   window.addEventListener('scroll', check, { passive: true });
   window.addEventListener('pointerdown', check, { passive: true });

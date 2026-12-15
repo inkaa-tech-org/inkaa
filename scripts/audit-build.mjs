@@ -210,13 +210,9 @@ function isApprovedUrl(rawUrl, webPath) {
     }
   }
 
-  // Minified React/GSAP/Zod runtime bundles inside /assets/*.js embed standard runtime/schema URLs
+  // Minified React/Zod runtime bundles inside /assets/*.js embed standard runtime/schema URLs
   if (isVendorJsBundle) {
-    if (
-      parsed.hostname === 'react.dev' ||
-      parsed.hostname === 'gsap.com' ||
-      parsed.hostname === 'json-schema.org'
-    ) {
+    if (parsed.hostname === 'react.dev' || parsed.hostname === 'json-schema.org') {
       return true;
     }
   }
@@ -321,16 +317,7 @@ async function runAudit() {
       for (const email of emailMatches) {
         // The public contact address is approved only in rendered pages.
         if (ext === '.html' && email === 'hi@inkaa.tech') continue;
-        // Ignore GSAP's upstream banner email if preserved inside a /assets/*.js legal comment
-        const isUpstreamGsapBanner =
-          webPath.startsWith('/assets/') &&
-          ext === '.js' &&
-          email.toLowerCase() === 'jack@greensock.com';
-        if (!isUpstreamGsapBanner) {
-          findings.push(`Email address "${email}" found in ${webPath}`);
-        } else {
-          warnings.push(`Upstream GSAP legal banner email present in ${webPath} (${email})`);
-        }
+        findings.push(`Email address "${email}" found in ${webPath}`);
       }
 
       // Ignore only Tailwind's exact build license banner, never CSS references.

@@ -7,7 +7,6 @@
   border-bottom: 1px solid var(--surface-border);
   transition:
     background-color var(--duration-base) var(--ease-horizon),
-    color var(--duration-base) var(--ease-horizon),
     border-color var(--duration-base) var(--ease-horizon);
 }
 

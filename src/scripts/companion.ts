@@ -74,6 +74,28 @@ export function startCompanion(
   );
   for (const obstacle of obstacles) proximity.observe(obstacle);
 
+  // Ordinary copy moves exactly with the document. Measure it once when
+  // needed, then translate the viewport instead of remeasuring each link.
+  // Sticky areas, hover effects and entrance animations still need live bounds.
+  const dynamic = new Set<Element>(
+    obstacles.filter((el) =>
+      el.closest(
+        '.panorama,.plate-stack,.field-index,.field-depths > div:first-child,.mission > div:first-child,.field-machine,.disciplines .plate,.scope,.magnetic,.action,[data-reveal],.folio-title'
+      )
+    )
+  );
+  if (end) dynamic.add(end);
+  type Box = { left: number; right: number; top: number; bottom: number };
+  const boxes = new Map<Element, Box>();
+  function bounds(el: Element, y: number) {
+    const stored = boxes.get(el);
+    if (stored) return stored;
+    const r = el.getBoundingClientRect();
+    const box = { left: r.left, right: r.right, top: r.top + y, bottom: r.bottom + y };
+    if (!dynamic.has(el) && r.width && r.height) boxes.set(el, box);
+    return box;
+  }
+
   const steps = Array.from(document.querySelectorAll<HTMLElement>('[data-domain-step]'));
   const chapter = document.querySelector<HTMLElement>('#domains .wrap > .label')!;
   const apps = document
@@ -136,6 +158,7 @@ export function startCompanion(
   }
   function destination(): Stop {
     const height = innerHeight;
+    const y = scrollY;
     const wide = innerWidth > 760;
     const flight = !!hero && panel.getBoundingClientRect().top >= -2 && !rootMenuOpen();
     const berth = perchInner?.getBoundingClientRect();
@@ -259,7 +282,7 @@ export function startCompanion(
       const add = (
         el: Element,
         x: number,
-        y: number,
+        fractionY: number,
         size: number,
         face: string,
         angle: number,
@@ -268,10 +291,10 @@ export function startCompanion(
       ) => {
         // The path uses only the two stops on either side of the midpoint.
         if (stops[stops.length - 1].y >= mid) return;
-        const box = el.getBoundingClientRect();
+        const box = bounds(el, y);
         stops.push({
-          x: box.left + box.width * x + dx,
-          y: box.top + box.height * y + dy,
+          x: box.left + (box.right - box.left) * x + dx,
+          y: box.top - y + (box.bottom - box.top) * fractionY + dy,
           size,
           face,
           angle,
@@ -325,17 +348,17 @@ export function startCompanion(
     const w = innerWidth;
     const minY = wide ? 122 : 101;
     aim.y = Math.min(height - 46, Math.max(minY, aim.y));
-    const y = scrollY;
     const candidates = Math.abs(y - checkedY) < margin && nearby.size ? nearby : obstacles;
     checkedY = y;
-    const rects: DOMRect[] = [];
+    const rects: Box[] = [];
     for (const el of candidates) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.bottom >= 0 && rect.top <= height) rects.push(rect);
+      const rect = bounds(el, y);
+      if (rect.right > rect.left && rect.bottom >= y && rect.top <= y + height) rects.push(rect);
     }
-    const clear = (x: number, y: number, r: number) =>
+    const clear = (x: number, cy: number, r: number) =>
       !rects.some(
-        (box) => box.left < x + r && box.right > x - r && box.top < y + r && box.bottom > y - r
+        (box) =>
+          box.left < x + r && box.right > x - r && box.top < cy + y + r && box.bottom > cy + y - r
       );
     if (!clear(aim.x, aim.y, aim.size * 0.48)) {
       const right = w - 33;
@@ -419,18 +442,28 @@ export function startCompanion(
     dirty = true;
     if (!scheduled) scheduled = requestAnimationFrame(draw);
   }
-  const changes = new MutationObserver(schedule);
+  let drawer = rootMenuOpen();
+  const changes = new MutationObserver(() => {
+    if (rootMenuOpen() === drawer) return;
+    drawer = !drawer;
+    remeasure();
+  });
   changes.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class'],
   });
   if (!hero) draw(performance.now());
-  window.addEventListener('pageshow', schedule, { signal });
+  function remeasure() {
+    boxes.clear();
+    schedule();
+  }
+  window.addEventListener('pageshow', remeasure, { signal });
+  document.fonts.addEventListener('loadingdone', remeasure, { signal });
   document.addEventListener('chapter-change', schedule, { signal });
   window.addEventListener('scroll', scroll, { passive: true, signal });
-  window.addEventListener('resize', schedule, { signal });
+  window.addEventListener('resize', remeasure, { signal });
   bot.addEventListener('focus', schedule, { signal });
-  const size = new ResizeObserver(schedule);
+  const size = new ResizeObserver(remeasure);
   size.observe(document.body);
   signal.addEventListener('abort', () => {
     surface();

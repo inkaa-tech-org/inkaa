@@ -98,6 +98,17 @@ main .label,
   background: linear-gradient(#101d2c00, var(--inkaa-ivory));
   box-shadow: inset 1px 0 var(--inkaa-midnight-50);
 }
+@keyframes reading-progress {
+  to {
+    transform: scaleY(1);
+  }
+}
+@supports (animation-timeline: scroll(root)) {
+  .rail > div {
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
 .home .band[data-surface='light'],
 .inner .band[data-surface='light'] {
   background-color: var(--inkaa-ivory);
@@ -203,9 +214,9 @@ main .label + h2 {
     color 0.35s,
     box-shadow 0.35s;
 }
-.architecture a:hover,
+.architecture a:hover:where(:not(.passing *)),
 .architecture a:focus-visible,
-.use-cases a:hover,
+.use-cases a:hover:where(:not(.passing *)),
 .use-cases a:focus-visible {
   background: var(--inkaa-midnight);
   color: var(--inkaa-ivory);
@@ -223,13 +234,13 @@ main .label + h2 {
   transform-origin: 320px 134px;
   transition: transform 0.65s var(--sweep);
 }
-.architecture:has(a:is(:hover, :focus-visible)) .stratum {
+.architecture:has(a:is(:hover:where(:not(.passing *)), :focus-visible)) .stratum {
   opacity: 0.32;
 }
-.architecture:has(a:nth-child(1):is(:hover, :focus-visible)) .part-0,
-.architecture:has(a:nth-child(2):is(:hover, :focus-visible)) .part-1,
-.architecture:has(a:nth-child(3):is(:hover, :focus-visible)) .part-2,
-.architecture:has(a:nth-child(4):is(:hover, :focus-visible)) .part-3 {
+.architecture:has(a:nth-child(1):is(:hover:where(:not(.passing *)), :focus-visible)) .part-0,
+.architecture:has(a:nth-child(2):is(:hover:where(:not(.passing *)), :focus-visible)) .part-1,
+.architecture:has(a:nth-child(3):is(:hover:where(:not(.passing *)), :focus-visible)) .part-2,
+.architecture:has(a:nth-child(4):is(:hover:where(:not(.passing *)), :focus-visible)) .part-3 {
   opacity: 1;
   transform: translateX(-40px) scale(1.14);
   stroke-width: 1.65;
@@ -366,7 +377,7 @@ main .label + h2 {
   .hero.in-view .film img,
   .panoramic.in-view .strips img,
   .band.in-view > .landscape img,
-  .selected .scope img,
+  .selected .scope.in-view img,
   .domain.in-view .scope img {
     animation-play-state: running;
   }
@@ -392,6 +403,10 @@ main .label + h2 {
   }
   .seen .symbol path:nth-child(3n) {
     animation-delay: 0.32s;
+  }
+  .use-cases:not(.in-view) .symbol path,
+  .architecture:not(.in-view) .stratum {
+    animation-play-state: paused;
   }
   .mobile-drawer:not([hidden]) .mobile-drawer__group {
     animation: rise 0.55s var(--sweep) backwards;

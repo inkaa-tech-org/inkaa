@@ -40,6 +40,27 @@
   top: -8%;
   scale: 1.02;
 }
+/* Use the complete section as the timeline, including asymmetrical crops. */
+@keyframes folio-pan {
+  from {
+    translate: 0 6%;
+  }
+  to {
+    translate: 0 -6%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .folio {
+      view-timeline-name: --folio;
+      view-timeline-inset: 3% -3%;
+    }
+    .folio-print .landscape {
+      animation: folio-pan linear both;
+      animation-timeline: --folio;
+    }
+  }
+}
 .folio-print img {
   object-fit: cover;
 }

@@ -1,3 +1,4 @@
+import { watchChapters } from './watch-chapters';
 import { photoStack } from './images';
 import { compact } from './quality';
 import { flourish, perform } from './perform';
@@ -34,6 +35,7 @@ function atmosphere(stage: HTMLElement, anchor: HTMLElement, act: string, signal
     cx = 0,
     cy = 0,
     unit = 0;
+  let lastPaint = -Infinity;
   let visible = false,
     frame = 0,
     last = 0,
@@ -46,45 +48,55 @@ function atmosphere(stage: HTMLElement, anchor: HTMLElement, act: string, signal
   function draw(now: number) {
     frame = 0;
     if (!visible || document.hidden || !ctx) return;
+    frame = requestAnimationFrame(draw);
+    const light = compact();
+    const moving = Math.abs(dx - x) + Math.abs(dy - y) + Math.abs(sy - travel) > 0.0001;
+    const paint = now - trigger < 1900 || now - lastPaint >= (light ? 48 : 32);
+    if (!moving && !paint) return;
     const t = now / 1000;
     const k = 1 - Math.exp(-Math.min(80, now - last) / 165);
     last = now;
     x += (dx - x) * k;
     y += (dy - y) * k;
     travel += (sy - travel) * k;
-    if (!compass) {
-      plate.style.transform =
-        'translate3d(' +
-        x * 13 +
-        'px,' +
-        (y * 7 + travel * h * 0.13) +
-        'px,0) scale(' +
-        (1 + travel * 0.19) +
-        ')';
+    if (moving) {
+      if (!compass) {
+        plate.style.transform =
+          'translate3d(' +
+          x * 13 +
+          'px,' +
+          (y * 7 + travel * h * 0.13) +
+          'px,0) scale(' +
+          (1 + travel * 0.19) +
+          ')';
+      }
+      if (foreground && !compass) {
+        const spin = act === 'orbit' || act === 'robot' ? travel * 12 : 0;
+        const zoom = act === 'burrow' || act === 'orbit' || act === 'idea' ? 0.66 : 0.19;
+        const yShift = act === 'dive' ? -travel * h * 0.15 : travel * h * 0.045;
+        foreground.style.transform =
+          'translate3d(' +
+          -x * 22 +
+          'px,' +
+          (-y * 14 + yShift) +
+          'px,0) scale(' +
+          (1 + travel * zoom) +
+          ') rotate(' +
+          spin +
+          'deg)';
+      }
+      strips.forEach(
+        (el, i) =>
+          (el.style.transform = 'translateY(' + (i % 2 === 0 ? 1 : -1) * travel * 24 + '%)')
+      );
+      if (ridge)
+        ridge.style.transform = 'translate3d(' + -x * 8 + 'px,' + -travel * h * 0.045 + 'px,0)';
     }
-    if (foreground && !compass) {
-      const spin = act === 'orbit' || act === 'robot' ? travel * 12 : 0;
-      const zoom = act === 'burrow' || act === 'orbit' || act === 'idea' ? 0.66 : 0.19;
-      const yShift = act === 'dive' ? -travel * h * 0.15 : travel * h * 0.045;
-      foreground.style.transform =
-        'translate3d(' +
-        -x * 22 +
-        'px,' +
-        (-y * 14 + yShift) +
-        'px,0) scale(' +
-        (1 + travel * zoom) +
-        ') rotate(' +
-        spin +
-        'deg)';
-    }
-    strips.forEach(
-      (el, i) => (el.style.transform = 'translateY(' + (i % 2 === 0 ? 1 : -1) * travel * 24 + '%)')
-    );
-    if (ridge)
-      ridge.style.transform = 'translate3d(' + -x * 8 + 'px,' + -travel * h * 0.045 + 'px,0)';
+    if (!paint) return;
+    lastPaint = now;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ctx.strokeStyle = '#F4F2EC';
-    const limit = compact() ? Math.ceil(points.length * 0.46) : points.length;
+    const limit = light ? Math.ceil(points.length * 0.46) : points.length;
     for (let i = 0; i < limit; i++) {
       const p = points[i];
       const z = p.depth;
@@ -115,12 +127,12 @@ function atmosphere(stage: HTMLElement, anchor: HTMLElement, act: string, signal
       flourish(ctx, act, phase);
       ctx.restore();
     }
-    frame = requestAnimationFrame(draw);
   }
   function reset() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     sy = clamp(scrollY / Math.max(1, h));
+    lastPaint = -Infinity;
     if (motion.matches) {
       resetCamera();
       ctx?.clearRect(0, 0, w, h);
@@ -133,12 +145,13 @@ function atmosphere(stage: HTMLElement, anchor: HTMLElement, act: string, signal
       point = anchor.getBoundingClientRect();
     w = box.width;
     h = box.height;
-    const dpr = Math.min(devicePixelRatio, compact() ? 1 : 1.5, Math.sqrt(1450000 / (w * h)));
+    const dpr = Math.min(devicePixelRatio, compact() ? 1 : 1.5, Math.sqrt(1200000 / (w * h)));
     const width = Math.round(w * dpr);
     const height = Math.round(h * dpr);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lastPaint = -Infinity;
     cx = point.x - box.x + point.width * 0.5;
     cy = point.y - box.y + point.height * 0.5;
     unit = point.width / 136;
@@ -242,12 +255,17 @@ function scrollStudies(signal: AbortSignal) {
       '.field-photo,.field-machine,.story section,.mission,.disciplines .architecture'
     )
   );
+  const nativePan = CSS.supports('animation-timeline: view()');
   const shots = frames.flatMap((frame) => {
     const art = frame.querySelector<HTMLElement>('.landscape,.study,.plate,.font-telugu,img');
     if (!art) return [];
     // Measure the full article for sticky art, whose own top stays fixed.
     const track =
       frame.closest('.field-route,.field-light,.field-depths,.field-cave,.field-duo') ?? frame;
+    if (nativePan && frame.classList.contains('field-photo')) {
+      track.classList.add('photo-track');
+      return [];
+    }
     return [{ frame, track, art, progress: 0.5, goal: 0.5, active: false }];
   });
   if (!shots.length) return;
@@ -331,44 +349,30 @@ function storytelling(signal: AbortSignal) {
   const topics = Array.from(document.querySelectorAll('section[id^="topic-"]'));
   const links = document.querySelectorAll('.field-index a');
 
-  let frame = 0,
-    activeTopic = -1;
-  function update() {
-    frame = 0;
-    if (pass) {
-      const current = steps.reduce(
-        (n, s, i) => (s.getBoundingClientRect().top < innerHeight * 0.53 ? i : n),
-        0
-      );
-      if (pass.dataset.frame !== String(current)) {
+  if (pass)
+    watchChapters(
+      steps,
+      0.53,
+      (index) => {
+        const current = Math.max(0, index);
+        if (pass.dataset.frame === String(current)) return;
         display(current);
         pass.dataset.frame = String(current);
-        shots.forEach((s, i) => s.classList.toggle('lit', i === current));
-      }
-    }
-    if (topics.length) {
-      const n = topics.reduce(
-        (n, s, i) => (s.getBoundingClientRect().top < innerHeight * 0.56 ? i : n),
-        -1
-      );
-      if (activeTopic === n) return;
-      activeTopic = n;
-      links.forEach((a, i) => {
-        if (i === n) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
+        shots.forEach((shot, i) => shot.classList.toggle('lit', i === current));
+      },
+      signal
+    );
+  watchChapters(
+    topics,
+    0.56,
+    (index) => {
+      links.forEach((link, i) => {
+        if (i === index) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
-    }
-  }
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(update);
-  }
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame));
-  if (pass || topics.length) {
-    window.addEventListener('scroll', schedule, { passive: true, signal });
-    window.addEventListener('resize', schedule, { signal });
-    window.addEventListener('pageshow', schedule, { signal });
-    update();
-  }
+    },
+    signal
+  );
 }
 
 export function startChapters(signal: AbortSignal) {

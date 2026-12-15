@@ -10,7 +10,39 @@ function photoOf(el: Element) {
     el.querySelector('picture img')?.getAttribute('src')?.split('/').at(-1)?.split('.')[0]
   );
 }
+// A fast scroll can sweep several cards under a stationary pointer. Wait
+// for it to land before starting their colour, illustration and zoom effects.
+// Links, keyboard focus and real pointer movement stay responsive.
+function watchCardHover() {
+  const groups = document.querySelectorAll('main .architecture, main .use-cases');
+  if (!groups.length) return;
+  let previous = scrollY;
+  let settle = 0;
+  function resume() {
+    if (!settle) return;
+    clearTimeout(settle);
+    settle = 0;
+    for (const group of groups) group.classList.remove('passing');
+  }
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = scrollY;
+      const fast = Math.abs(y - previous) > 8;
+      previous = y;
+      if (!desktop.matches || (!fast && !settle)) return;
+      if (!settle) for (const group of groups) group.classList.add('passing');
+      clearTimeout(settle);
+      settle = window.setTimeout(resume, 100);
+    },
+    { passive: true }
+  );
+  window.addEventListener('pointermove', resume, { passive: true });
+  window.addEventListener('pagehide', resume);
+}
+
 export function startDetails() {
+  watchCardHover();
   const bot = document.querySelector<HTMLButtonElement>('.companion')!;
   const eyes = bot.querySelector<SVGGElement>('.eye')!;
   const cursor = document.createElement('div');
@@ -24,7 +56,7 @@ export function startDetails() {
     frame = 0,
     reset = 0;
   let pointing = false;
-  let scrolled = false;
+  let settle = 0;
   function release() {
     if (!magnet) return;
     magnet.style.removeProperty('--pull-x');
@@ -34,7 +66,7 @@ export function startDetails() {
   }
   function rest() {
     pointing = false;
-    scrolled = false;
+    clearTimeout(settle);
     release();
     cursor.classList.remove('tracking');
     document.documentElement.classList.remove('fine-pointer');
@@ -55,12 +87,6 @@ export function startDetails() {
   }
   function update() {
     frame = 0;
-    // A stationary mouse can stay over the fixed header while the page moves.
-    // Retarget once per frame, preserving the flare until it reaches native UI.
-    if (scrolled) {
-      scrolled = false;
-      track(document.elementFromPoint(x, y));
-    }
     follow();
     if (!pointing) return;
     cursor.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
@@ -118,7 +144,7 @@ export function startDetails() {
       }
       x = e.clientX;
       y = e.clientY;
-      scrolled = false;
+      clearTimeout(settle);
       track(e.target);
       if (pointing) queue();
     },
@@ -142,15 +168,35 @@ export function startDetails() {
   window.addEventListener('blur', rest);
   desktop.addEventListener('change', rest);
   window.addEventListener('pagehide', rest);
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!pointing) return;
-      scrolled = true;
-      queue();
+  // Let the browser hit-test as content crosses a stationary cursor. Avoid
+  // a forced layout and an SVG eye repaint on every scroll tick. Recheck
+  // the final position for browsers that defer pointer events while moving.
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      if (pointing && e.pointerType === 'mouse' && e.target instanceof Element) {
+        track(e.target);
+        queue();
+      }
     },
     { passive: true }
   );
+  function retarget() {
+    if (!pointing) return;
+    track(document.elementFromPoint(x, y));
+    queue();
+  }
+  if ('onscrollend' in document) document.addEventListener('scrollend', retarget);
+  else
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!pointing) return;
+        clearTimeout(settle);
+        settle = window.setTimeout(retarget, 100);
+      },
+      { passive: true }
+    );
 }
 
 // Keep the artwork moving independently of the text and its lighting.
@@ -160,6 +206,7 @@ export function mountPhotography(signal: AbortSignal) {
   const hero = document.querySelector<HTMLElement>('main .hero');
   const chapter = document.querySelector<HTMLElement>('.exposure');
   const base = chapter && photoOf(chapter);
+  const nativePan = CSS.supports('animation-timeline: view()');
   const sheets = new Map<HTMLElement, HTMLElement>();
   const visible = new Set<HTMLElement>();
   const plates = document.querySelectorAll<HTMLElement>(
@@ -176,14 +223,6 @@ export function mountPhotography(signal: AbortSignal) {
   }
   let frame = 0;
   let atFooter = false;
-  // Reuse the wide dawn photograph during a pan, then let the browser
-  // rasterize it at its final position for full sharpness.
-  const dawn = document.querySelector<HTMLElement>('.folio-dawn .folio-print .landscape');
-  const dense = matchMedia('(min-width: 761px) and (min-resolution: 2dppx)');
-  let release = 0;
-  function finishPan() {
-    if (dawn) dawn.style.willChange = '';
-  }
   function render() {
     frame = 0;
     // The flight attribute already tracks the pinned panorama. A single
@@ -220,7 +259,7 @@ export function mountPhotography(signal: AbortSignal) {
       if (el === footer) atFooter = e.isIntersecting;
       else if (el.matches('.folio, .domain-statement')) {
         if (e.isIntersecting) el.classList.add('seen');
-        if (el.matches('.folio')) {
+        if (!nativePan && el.matches('.folio')) {
           if (e.isIntersecting)
             sheets.set(el, el.querySelector<HTMLElement>('.folio-print .landscape')!);
           else sheets.delete(el);
@@ -239,11 +278,6 @@ export function mountPhotography(signal: AbortSignal) {
   window.addEventListener(
     'scroll',
     () => {
-      if (sheets.size && dawn && dense.matches && !still.matches) {
-        if (!dawn.style.willChange) dawn.style.willChange = 'translate';
-        clearTimeout(release);
-        release = window.setTimeout(finishPan, 200);
-      }
       if (sheets.size || visible.size > 1) queue();
     },
     { passive: true, signal }
@@ -253,8 +287,6 @@ export function mountPhotography(signal: AbortSignal) {
   signal.addEventListener('abort', () => {
     observer.disconnect();
     suit.disconnect();
-    clearTimeout(release);
-    finishPan();
     cancelAnimationFrame(frame);
   });
   render();

@@ -8,7 +8,7 @@ const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const still = () => root.classList.contains('still') || reduced.matches;
 // Bind the gesture recogniser exactly once, including through back/forward.
-let inputBound = false;
+let syncInput: (() => void) | undefined;
 let reel: { step: () => number | null; select: (i: number) => void } | undefined;
 function startReel(hero: HTMLElement, signal: AbortSignal) {
   const stage = hero.querySelector<HTMLElement>('.panorama')!;
@@ -203,13 +203,12 @@ function startReel(hero: HTMLElement, signal: AbortSignal) {
     return stepAtScroll();
   };
   reel = { step, select };
-  if (!inputBound) {
-    bindSceneInput(
+  if (!syncInput) {
+    syncInput = bindSceneInput(
       () => reel?.step() ?? null,
       total,
       (i) => reel?.select(i)
     );
-    inputBound = true;
   }
   function measure() {
     markers = buttons.map((button) => ({ x: button.offsetLeft, w: button.offsetWidth }));
@@ -228,6 +227,7 @@ function startReel(hero: HTMLElement, signal: AbortSignal) {
       position = target;
       velocity = 0;
     }
+    syncInput?.();
     paint();
     scrub();
     wake();
@@ -337,7 +337,9 @@ export function startCinema(signal: AbortSignal) {
   else startCompanion(null, still, signal);
   const cloud = document.querySelector<HTMLCanvasElement>('[data-cloud]');
   if (cloud) startWorld(cloud, signal);
+  if (CSS.supports('animation-timeline: scroll(root)')) return;
   const rail = document.querySelector<HTMLElement>('.rail>div');
+  if (!rail) return;
   function scrollPosition() {
     if (rail)
       rail.style.transform =

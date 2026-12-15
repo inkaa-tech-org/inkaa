@@ -36,7 +36,8 @@ await build({
     rolldownOptions: { output: { entryFileNames: 'render.mjs' } },
   },
 });
-const { render, paths, origin } = await import('../.build/render.mjs');
+const { render, paths, origin, renderRelief } = await import('../.build/render.mjs');
+await writeFile('dist/terrain-surface.svg', renderRelief());
 for (const path of paths) {
   const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html';
   await mkdir(dirname(file), { recursive: true });

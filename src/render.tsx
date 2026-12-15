@@ -5,9 +5,11 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { getSiteOrigin, OG_IMAGE_META, type OgCardKey } from './lib/site';
 import { webPageSchema, organizationSchema, websiteSchema, breadcrumbSchema } from './lib/schema';
+import { ReliefSurface } from './components/Simulation';
 import { Companion } from './components/Companion';
 import { pages } from './pages/catalog';
 
+export const renderRelief = () => renderToStaticMarkup(<ReliefSurface />);
 export const origin = getSiteOrigin();
 export const paths = Object.keys(pages);
 interface Assets {

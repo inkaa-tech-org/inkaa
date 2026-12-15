@@ -167,8 +167,8 @@ main .label + h2 {
   flex: none;
 }
 .action:hover svg,
-.architecture a:hover svg,
-.use-cases a:hover > svg:last-child {
+.architecture a:hover:where(:not(.passing *)) svg,
+.use-cases a:hover:where(:not(.passing *)) > svg:last-child {
   transform: translateX(5px);
 }
 .solid {
@@ -281,7 +281,7 @@ main .label + h2 {
   margin-bottom: 2rem;
   transition: transform 0.65s var(--sweep);
 }
-.use-cases a:hover .symbol {
+.use-cases a:hover:where(:not(.passing *)) .symbol {
   transform: translateY(-7px);
 }
 .use-cases a > svg:last-child {

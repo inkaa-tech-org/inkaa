@@ -114,7 +114,6 @@ export function mountTerrain(root: HTMLElement, signal: AbortSignal) {
   canvas.addEventListener('lostpointercapture', () => {
     pointer = undefined;
   });
-  controls.hidden = false;
   resize();
   window.addEventListener('inkaa:detail', resize, { signal });
   const sizes = new ResizeObserver(resize);

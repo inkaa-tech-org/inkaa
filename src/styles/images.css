@@ -80,7 +80,7 @@ main .landscape[data-image='fallback']::before {
   object-position: 65% 50%;
   transition: scale 0.8s var(--sweep);
 }
-a:is(:hover, :focus-visible) :is(.technology-art, .application-art) img {
+a:is(:hover:where(:not(.passing *)), :focus-visible) :is(.technology-art, .application-art) img {
   scale: 1.07;
 }
 .architecture a {

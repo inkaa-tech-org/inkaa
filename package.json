@@ -1,6 +1,6 @@
 {
   "name": "inkaa_tech",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -59,7 +59,6 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

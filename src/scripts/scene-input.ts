@@ -128,10 +128,30 @@ export function bindSceneInput(
     e.preventDefault();
     if (!e.repeat) select(current + dir);
   }
-  window.addEventListener('wheel', wheel, { passive: false });
+  // Outside the pinned reel the browser can scroll without waiting on a
+  // cancelable wheel/touch listener. Keep keyboard navigation independent.
+  let listening = false;
+  function sync() {
+    const pinned = step() !== null;
+    if (pinned === listening) return;
+    listening = pinned;
+    if (pinned) {
+      window.addEventListener('wheel', wheel, { passive: false });
+      window.addEventListener('touchstart', touchStart, { passive: true });
+      window.addEventListener('touchmove', touchMove, { passive: false });
+    } else {
+      window.removeEventListener('wheel', wheel);
+      window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove);
+      taken = false;
+      handledAt = -Infinity;
+      endSwipe();
+    }
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('pageshow', sync);
   window.addEventListener('keydown', key);
-  window.addEventListener('touchstart', touchStart, { passive: true });
-  window.addEventListener('touchmove', touchMove, { passive: false });
   window.addEventListener('touchend', endSwipe, { passive: true });
   window.addEventListener('touchcancel', endSwipe, { passive: true });
+  return sync;
 }

@@ -105,7 +105,7 @@
     translate: 0.25rem 0;
   }
   .mail-topics a:hover svg,
-  .use-cases a:hover > svg:last-child {
+  .use-cases a:hover:where(:not(.passing *)) > svg:last-child {
     translate: 0.2rem -0.1rem;
   }
   .companion .eye {

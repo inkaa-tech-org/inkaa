@@ -1,6 +1,48 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 
+for (const width of [1280, 390]) {
+  test(`Home keeps the same shade as the incoming photo settles at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => sessionStorage.setItem('inkaa:opening', '1'));
+    const start = new Date('2026-01-01T00:00:00Z');
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 60000));
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.runFor(96);
+    const film = page.locator('.film');
+    await expect(film.locator('[data-image="ready"]')).toHaveCount(1);
+    await page
+      .locator('button[data-scene="sky"]')
+      .evaluate((button: HTMLButtonElement) => button.click());
+    await expect(film.locator('[data-image="ready"]')).toHaveCount(2);
+
+    // The photo itself was opaque in both frames. Check the composited
+    // brightness above the headline as the front photo becomes the base.
+    const clip = { x: 10, y: 118, width: Math.floor(width * 0.24), height: 120 };
+    async function brightness() {
+      const png = await page.screenshot({ clip });
+      const pixels = await sharp(png).greyscale().raw().toBuffer();
+      return pixels.reduce((sum, value) => sum + value, 0) / pixels.length;
+    }
+    await page.clock.runFor(384);
+    const sky = film
+      .locator('picture')
+      .filter({ has: page.locator('img[src="/scenes/sky.webp"]') });
+    const opacity = await sky.evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(opacity).toBeGreaterThan(0.97);
+    expect(opacity).toBeLessThan(1);
+    const incoming = await brightness();
+    await page.clock.runFor(256);
+    await expect(film.locator('picture')).toHaveCount(1);
+    await expect(sky).toHaveCSS('opacity', '1');
+    expect(Math.abs(incoming - (await brightness()))).toBeLessThan(6);
+  });
+}
+
 for (const [path, step, stack] of [
   ['/', '[data-domain-step]', '.plate-stack'],
   ['/applications/defence-and-security', '.pass-step', '.pass-frames'],

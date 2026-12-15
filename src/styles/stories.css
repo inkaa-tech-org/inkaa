@@ -58,6 +58,28 @@
 .field-photo > .landscape {
   scale: 1.22;
 }
+/* A sticky photograph belongs to its article's timeline. Keep the same
+   crop at both ends without per-frame script or layer promotion. */
+@keyframes field-pan {
+  from {
+    translate: 0 -7.5%;
+    scale: 1.28;
+  }
+  to {
+    translate: 0 7.5%;
+    scale: 1.16;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-track {
+    view-timeline-name: --field;
+  }
+  .photo-track .field-photo > .landscape,
+  .field-photo.photo-track > .landscape {
+    animation: field-pan linear both;
+    animation-timeline: --field;
+  }
+}
 .field-machine {
   align-self: start;
   width: min(100%, 68svh);

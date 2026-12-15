@@ -27,6 +27,11 @@
   z-index: -1;
   overflow: hidden;
 }
+/* Keep both photos below the fixed shading in .vista::after, even when
+   the incoming slide is raised above the outgoing one during a dissolve. */
+.film {
+  isolation: isolate;
+}
 .film .landscape {
   will-change: transform;
   width: calc(100% + 1px);

@@ -61,7 +61,7 @@ INKAA's public website targets **WCAG 2.2 Level AA** conformance across keyboard
   - Every input has an explicit `<label htmlFor=...>`, inline validation messages linked via `aria-invalid="true"` and `aria-describedby`, and automatic focus placement on the first invalid control upon submit.
   - Status banners and submission feedback use `role="status"` / `role="alert"` and `aria-live="polite"`.
   - Honeypot field (`.honeypot-field`) sets `tabIndex={-1}` and `aria-hidden="true"`.
-- **Reduced Motion & No-JS:** The site skips WebGL initialisation under `prefers-reduced-motion: reduce`; GSAP animations resolve cleanly to visible text; all 28 HTML routes render full content without JavaScript.
+- **Reduced Motion & No-JS:** The site skips WebGL initialisation under `prefers-reduced-motion: reduce`; section entrances leave the text visible; all 28 HTML routes render full content without JavaScript.
 
 ---
 
