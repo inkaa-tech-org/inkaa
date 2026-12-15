@@ -218,19 +218,13 @@ main .label + h2 {
   position: sticky;
   top: calc(50vh - min(16vw, 17rem));
   display: grid;
-  mask-image: linear-gradient(90deg, transparent, #101d2c 13%, #101d2c 87%, transparent);
 }
 .plate-stack > div {
   grid-area: 1/1;
   opacity: 0;
-  transform: scale(0.93);
-  transition:
-    opacity 0.6s,
-    transform 1s var(--sweep);
 }
-.plate-stack .selected {
+.plate-stack:not(:has([data-layer])) .selected {
   opacity: 1;
-  transform: none;
 }
 .domain {
   padding-block: clamp(4rem, 7vw, 8rem);
@@ -353,56 +347,8 @@ main .label + h2 {
   text-align: center;
 }
 .story h2:not([class]),
-.essays h2:not([class]),
-.reading h2:not([class]) {
+.essays h2:not([class]) {
   font-size: clamp(2.3rem, 4vw, 5.5rem);
-}
-.reading .label {
-  position: sticky;
-  top: 8rem;
-}
-.reading > div {
-  max-width: 65ch;
-  font-size: clamp(1.1rem, 1.35vw, 1.45rem);
-  line-height: 1.65;
-}
-.reading p,
-.reading li {
-  margin-block: 1em;
-  color: var(--surface-muted);
-}
-.reading section {
-  border-top: 1px solid var(--surface-border);
-  margin-top: 3rem;
-  padding-top: 3rem;
-}
-.reading li,
-.legal-prose li {
-  list-style: disc;
-  margin-left: 1.5em;
-}
-.reading > div > p:first-child {
-  margin-top: 0;
-  color: var(--surface-fg);
-  font: 400 1.43em/1.4 var(--font-serif);
-}
-.legal-prose {
-  padding-block: 2rem 5rem;
-}
-.legal-prose h2 {
-  font-size: clamp(1.75rem, 2.3vw, 2.7rem);
-  letter-spacing: -0.04em;
-}
-.legal-prose a {
-  text-decoration: underline;
-}
-.legal-notice {
-  border: 1px solid var(--surface-border);
-  padding: 2rem;
-}
-.legal-notice h2,
-.legal-prose li {
-  margin-bottom: 1rem;
 }
 footer {
   border-top: 1px solid var(--surface-border);
@@ -490,8 +436,7 @@ footer a:hover {
     transform-origin: center;
     animation: float 4.5s ease-in-out alternate 1;
   }
-  .inner [data-reveal].in-view,
-  .closing.in-view img {
+  .closing.seen .wrap img {
     animation: rise 1.05s var(--sweep);
   }
 }
@@ -589,9 +534,7 @@ footer a:hover {
   .use-cases h3:not([class]) {
     font-size: min(6.25vw, 1.55rem);
   }
-  .reading .label {
-    position: static;
-  }
+
   .footer-main {
     flex-direction: column;
     align-items: start;
@@ -667,7 +610,7 @@ footer a:hover {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .closing.in-view::before {
+  .closing.seen::before {
     animation: close-horizon 1.8s var(--sweep) both;
   }
   .inner .in-view .trace,

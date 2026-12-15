@@ -178,6 +178,7 @@ test.describe('Routes, Machine Endpoints, SEO & Security Headers', () => {
       expect(twitterCard, `Missing twitter:card on ${route}`).toBe('summary_large_image');
 
       if (ogImage) {
+        expect(ogImage).toMatch(/\.webp$/);
         const ogImgPath = new URL(ogImage).pathname;
         const imgRes = await page.request.get(ogImgPath);
         expect(imgRes.status(), `Broken og:image ${ogImgPath} on ${route}`).toBe(200);
@@ -204,7 +205,13 @@ test.describe('Routes, Machine Endpoints, SEO & Security Headers', () => {
               }
             }
           }
-          expect(item['email'], `Unverified email in JSON-LD on ${route}`).toBeUndefined();
+          if (itemType === 'Organization') {
+            expect(item['name']).toBe('INKAA');
+            expect(item['legalName']).toBe('INKAA TECHNOLOGIES PVT LTD');
+            expect(item['email']).toBe('hi@inkaa.tech');
+          } else {
+            expect(item['email'], `Unexpected email in JSON-LD on ${route}`).toBeUndefined();
+          }
           expect(item['telephone'], `Unverified telephone in JSON-LD on ${route}`).toBeUndefined();
           expect(
             item['foundingDate'],
@@ -287,8 +294,8 @@ test.describe('Routes, Machine Endpoints, SEO & Security Headers', () => {
     expect(manifest.short_name).toBe('INKAA');
     expect(manifest.background_color.toUpperCase()).toBe('#101D2C');
     expect(manifest.theme_color.toUpperCase()).toBe('#101D2C');
-    expect(manifest.icons.some((i) => i.src === '/icon-dark-192.png')).toBe(true);
-    expect(manifest.icons.some((i) => i.src === '/icon-dark-512.png')).toBe(true);
+    expect(manifest.icons.some((i) => i.src === '/icon-dark-192.webp')).toBe(true);
+    expect(manifest.icons.some((i) => i.src === '/icon-dark-512.webp')).toBe(true);
 
     const sitemapIndexRes = await request.get('/sitemap-index.xml');
     expect(sitemapIndexRes.status()).toBe(200);

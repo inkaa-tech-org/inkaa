@@ -5,6 +5,8 @@
 ## Key Facts
 
 - Tagline: Beyond human limits. / Beyond the horizon.
+- Company: INKAA TECHNOLOGIES PVT LTD
+- Priority application: Defence and security.
 - Current Engineering Focus: Land (autonomous terrestrial mobility, terrain perception, and resilient field robotics).
 - Long-Term Aspirations: Sky, Water, Space, and Underground (research directions; not commercial products).
 - Research Approach: Simulation-first falsification before physical trials, with clear human authority and safety limits.
@@ -25,10 +27,10 @@
 - Simulation: https://inkaa.tech/technology/simulation
 - Research: https://inkaa.tech/research
 - Applications Overview: https://inkaa.tech/applications
+- Defence and Security: https://inkaa.tech/applications/defence-and-security
 - Industrial Logistics: https://inkaa.tech/applications/industrial-logistics
 - Infrastructure: https://inkaa.tech/applications/infrastructure
 - Emergency Response: https://inkaa.tech/applications/emergency-response
-- Defence and Security: https://inkaa.tech/applications/defence-and-security
 - Company: https://inkaa.tech/company
 - Our Story: https://inkaa.tech/company/our-story
 - Principles: https://inkaa.tech/company/principles

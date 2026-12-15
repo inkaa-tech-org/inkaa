@@ -6,21 +6,21 @@ export const descriptions: Record<string, string> = {
   '/company/our-story':
     'Read the origin behind INKAA (ఇంకా), the geometry of our Horizon mark, and why our five-domain engineering journey begins deliberately on land.',
   '/accessibility':
-    'INKAA’s accessibility statement covering WCAG 2.2 AA targets, keyboard navigation, contrast standards, reduced-motion support, and script readability.',
+    'Use the INKAA website with a keyboard, explore interactive scenes, report accessibility barriers or ask for information in another format.',
   '/applications':
-    'Explore the real-world problem areas shaping INKAA’s early-stage research across industrial logistics, infrastructure, emergency response, and defence.',
+    'Explore INKAA’s research priorities, led by defence and security, followed by industrial logistics, infrastructure inspection and emergency response.',
   '/terms':
-    'Terms governing access to INKAA’s public corporate information website, approved brand mark usage, and early-stage informational disclosures.',
+    'Read the terms and conditions for using the INKAA website, sharing our work, interpreting research illustrations and contacting us about enquiries.',
   '/technology':
     'Discover how INKAA integrates Autonomy, Robotics, Intelligence, and Simulation into one coherent engineering stack grounded first on land.',
   '/security':
-    'Overview of INKAA’s web security architecture, strict Content Security Policy, static isolation, and responsible vulnerability disclosure posture.',
+    'Find the official INKAA contact channel for reporting website security concerns or checking a suspicious message without sharing sensitive information.',
   '/privacy':
-    'Read INKAA’s pre-release privacy notice detailing zero advertising trackers, minimal browser storage, and transparent enquiry handling rules.',
+    'Learn how INKAA handles website requests, temporary animation settings and email enquiries, and where to send a privacy request or grievance.',
   '/domains':
     'Explore INKAA’s five-domain outlook across Land, Sky, Water, Space, and Underground—grounded in active terrestrial engineering before expanding outward.',
   '/contact':
-    'Reach INKAA with general, institutional partnership, media, or engineering enquiries through our structured pre-release contact interface.',
+    'Email INKAA TECHNOLOGIES PVT LTD for research, partnership, engineering and media enquiries about our work in robotics and autonomous systems.',
   '/insights':
     'INKAA’s editorial space for verified engineering notes on terrestrial autonomy, simulation, and multi-domain systems—published only after technical review.',
   '/research':

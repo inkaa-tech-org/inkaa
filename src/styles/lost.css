@@ -1,0 +1,273 @@
+.lost-frame {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.8rem, 4svh, 4rem) var(--frame);
+  text-align: center;
+}
+.lost-frame .label {
+  color: var(--inkaa-ivory);
+  letter-spacing: 0.21em;
+}
+.lost .slow-pan {
+  transform-origin: center;
+  rotate: -10deg;
+  scale: 1.35;
+}
+.lost .slow-pan .landscape img {
+  object-position: 50% 0;
+}
+.lost .exposure::after {
+  background:
+    linear-gradient(#101d2cad, transparent 55%, #101d2cf2 87%),
+    radial-gradient(ellipse at 50% 34%, #101d2c00 10%, #101d2cb3 76%);
+}
+.lost-sky {
+  position: relative;
+  width: min(92vw, 112svh, 80rem);
+  margin: 1.4svh auto 2.4svh;
+  aspect-ratio: 1000/380;
+  display: grid;
+  place-items: center;
+}
+.digits {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: min(1.7vw, 1.9svh);
+  font: 560 min(31vw, 37svh, 27rem)/1 var(--font-sans);
+  letter-spacing: -0.07em;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.digits > span {
+  display: block;
+  padding-right: 0.07em;
+  color: transparent;
+  background: linear-gradient(160deg, #f4f2ec 25%, #f4f2ec9c 59%, #101d2c44 83%);
+  background-clip: text;
+  -webkit-text-stroke: 1px #f4f2ecbb;
+  filter: drop-shadow(0 14px 20px #101d2c80);
+}
+.digits > span:first-child {
+  rotate: -9deg;
+  translate: 0 4%;
+}
+.digits > span:last-child {
+  rotate: 8deg;
+  translate: 0 -3%;
+}
+.lost .chapter-perch {
+  width: 0.91em;
+  display: grid;
+  place-items: center;
+}
+.digits .chapter-perch span {
+  display: none;
+}
+.orbit-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--inkaa-ivory);
+  opacity: 0.58;
+  pointer-events: none;
+}
+.tall-orbit {
+  display: none;
+}
+.star-trail {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.5s var(--sweep);
+}
+.lost-stars button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(50px, 6vw, 86px);
+  height: clamp(50px, 6vw, 86px);
+  cursor: pointer;
+}
+.lost-stars button:first-child {
+  left: 5.4%;
+  top: 70%;
+}
+.lost-stars button:nth-child(2) {
+  left: 50%;
+  top: 9%;
+}
+.lost-stars button:last-child {
+  left: 94.6%;
+  top: 58.7%;
+}
+.lost-stars i {
+  width: 60%;
+  height: 60%;
+  transition: transform 0.4s var(--sweep);
+}
+.lost-stars button {
+  filter: drop-shadow(0 0 12px #f4f2ec);
+}
+.lost-stars button:hover i {
+  transform: rotate(90deg) scale(1.32);
+}
+.lost-stars button[aria-pressed='true'] i {
+  transform: scale(0.45) rotate(135deg);
+  animation: none;
+}
+.lost-stars button[aria-pressed='true'] {
+  cursor: default;
+}
+.lost-frame h1 {
+  font: 550 clamp(3.2rem, min(7vw, 9svh), 7.6rem)/1 var(--font-sans);
+  letter-spacing: -0.065em;
+  text-transform: none;
+  margin: 0;
+}
+.lost-frame h1 em {
+  font-size: 1.15em;
+}
+.star-progress {
+  font-size: clamp(1rem, 1.42vw, 1.45rem);
+  line-height: 1.45;
+  letter-spacing: -0.016em;
+  margin-top: 0.85rem;
+  max-width: 37ch;
+  text-wrap: balance;
+}
+.lost-frame .actions {
+  justify-content: center;
+}
+.lost-frame .action {
+  margin-top: 1.65rem;
+}
+.lost[data-found='true'] .star-trail {
+  stroke-dashoffset: 0;
+}
+.lost[data-found='true'] .digits > span {
+  color: var(--inkaa-ivory);
+}
+.homebound {
+  opacity: 0;
+}
+@keyframes return-flight {
+  from {
+    stroke-dashoffset: 1;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes lost-four {
+  to {
+    transform: translateY(-0.035em) rotate(5deg);
+  }
+}
+@keyframes gleam {
+  0%,
+  100% {
+    scale: 0.8;
+    opacity: 0.77;
+  }
+  50% {
+    scale: 1.12;
+    opacity: 1;
+  }
+}
+@keyframes align-stars {
+  from {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost[data-found='true'] .homebound {
+    animation: return-flight 2.8s ease-in-out 0.5s infinite;
+    filter: drop-shadow(0 0 5px #f4f2ec);
+  }
+  .lost .digits > span {
+    animation: lost-four 4s ease-in-out infinite alternate;
+  }
+  .lost .digits > span:last-child {
+    animation-direction: alternate-reverse;
+  }
+  .lost-stars button i {
+    animation: gleam 2.15s ease-in-out infinite;
+  }
+  .lost-stars button:nth-child(2) i {
+    animation-delay: -0.8s;
+  }
+  .lost-stars button:last-child i {
+    animation-delay: -1.36s;
+  }
+  .lost-sky {
+    animation: align-stars 1.15s var(--sweep) backwards;
+  }
+  .lost[data-found='true'] .digits > span {
+    animation: none;
+    rotate: 0deg;
+    translate: 0;
+    transition:
+      rotate 1s var(--sweep),
+      translate 1s var(--sweep),
+      color 1.5s;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .lost-sky {
+    width: 92vw;
+    aspect-ratio: 1.92;
+    margin-block: 4svh;
+  }
+  .lost-frame h1 {
+    font-size: clamp(2.8rem, 12vw, 5rem);
+  }
+  .digits {
+    font-size: 35vw;
+    gap: 1vw;
+  }
+  .star-progress {
+    font-size: 1rem;
+    max-width: 28ch;
+    min-height: 2.9em;
+  }
+  .lost-stars button:first-child {
+    top: 86%;
+    left: 7%;
+  }
+  .lost-stars button:last-child {
+    top: 20%;
+    left: 92%;
+  }
+  .lost-stars button:nth-child(2) {
+    top: 3%;
+  }
+  .wide-orbit {
+    display: none;
+  }
+  .tall-orbit {
+    display: inline;
+  }
+  .lost-frame .action {
+    font-size: 0.66rem;
+  }
+  .lost-frame .actions {
+    gap: 0.85rem;
+  }
+}
+@media (scripting: none) {
+  .digits .chapter-perch span {
+    display: block;
+  }
+}

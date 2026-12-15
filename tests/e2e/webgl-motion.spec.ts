@@ -207,16 +207,25 @@ test.describe('Homepage 7 Scenes, WebGL, Reduced Motion, No-JS & Scroll Restorat
     const scrollBeforeNav = await page.evaluate(() => window.scrollY);
     expect(scrollBeforeNav).toBeGreaterThan(200);
 
+    // Capture the actual click position in the departing document.
+    await link.evaluate((el) =>
+      el.addEventListener(
+        'click',
+        () => {
+          sessionStorage.setItem('test:departure', String(scrollY));
+        },
+        { once: true }
+      )
+    );
     await link.click();
     await expect(page).toHaveURL(/\/domains\/land$/);
     await page.waitForLoadState('networkidle');
 
     await page.goBack({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(250);
-
-    const scrollAfterBack = await page.evaluate(() => window.scrollY);
-    expect(scrollAfterBack).toBeGreaterThan(100);
-
+    await expect(page.locator('main .hero')).toBeVisible();
+    const departure = await page.evaluate(() => Number(sessionStorage.getItem('test:departure')));
+    expect(departure).toBeGreaterThan(100);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(departure, 0);
     expect(errors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
@@ -278,7 +287,7 @@ test('scroll carries one interactive mascot through five panoramas and back', as
   await page.setViewportSize({ width: 1360, height: 800 });
   await page.goto('/', { waitUntil: 'networkidle' });
   const hero = page.locator('.hero');
-  const mascot = page.getByRole('button', { name: 'Play with the INKAA mascot' });
+  const mascot = page.getByRole('button', { name: 'Play with tara, the INKAA mascot' });
   await expect(hero).toHaveClass(/pinned/);
   await expect(mascot).toHaveCount(1);
   await expect(mascot.locator('svg')).toBeVisible();

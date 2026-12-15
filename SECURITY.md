@@ -9,21 +9,21 @@ INKAA's public website minimises attack surface through static output isolation,
 - All engineering, content, and verification work stays strictly inside `/Users/tejreddym/Desktop/inkaa_tech`.
 - Internal brand working documents, scripts, tests, `reports/`, and root `*.md` guides remain strictly outside `public/` and `dist/`.
 - Zero production source maps are emitted (`vite.build.sourcemap: false` in `scripts/build.mjs`).
-- PNG icons and Open Graph images pass through `stripPngMetadata()` (`scripts/prepare-assets.mjs`), stripping `tEXt`, `zTXt`, `iTXt`, `eXIf`, `tIME`, and `pHYs` ancillary chunks.
+- The build encodes images as WebP and checks the output for EXIF, XMP and colour profile chunks.
 - Brand SVGs pass through `sanitizeBrandSvg()`, stripping XML comments, `<metadata>`, and editor namespaces (`inkscape`, `sodipodi`, `dc`, `cc`, `rdf`) while asserting only `#101D2C` and `#F4F2EC` hex values appear.
 
 ---
 
 ## 2. Explicit Public Asset Allowlist (`scripts/public-asset-allowlist.json`)
 
-Only 43 explicit files are permitted inside `public/` (and copied to `dist/` root alongside Vite’s `/assets/*`, `/sitemap*.xml`, and the 28 compiled HTML routes):
+The public asset allowlist covers the following files.
 
 - `/_headers`, `/robots.txt`, `/site.webmanifest`
-- `/favicon.ico`, `/favicon-dark.svg`, `/favicon-light.svg`, `/apple-touch-icon.png`, `/icon-{dark,light}-{192,512}.png`
-- 10 lossless WebP landscapes in `/scenes/`
+- `/favicon-dark.svg`, `/favicon-light.svg`, `/apple-touch-icon.webp`, `/icon-dark-{192,512}.webp`
+- Five original landscapes and fourteen page illustrations in `/scenes/`, each in two WebP sizes
 - 8 sanitized brand SVGs in `/brand/`
 - 6 self-hosted WOFF2 fonts in `/fonts/`
-- 8 deterministic `1200×630` PNG cards in `/og/`
+- 16 deterministic `1200×630` WebP cards in `/og/`
 
 ---
 
@@ -65,7 +65,7 @@ Only 43 explicit files are permitted inside `public/` (and copied to `dist/` roo
 ## 4. `/contact` Submission & Abuse Safeguards (`src/components/contact/`)
 
 - **Schema Validation:** Client-side `zod` schema (`contactSchema.ts`) enforces category allowlist, trimmed string bounds (`name` 2–120, `organisation` <= 140, `message` 20–2500), and email syntax.
-- **Honest Unconfigured Behaviour:** When `PUBLIC_CONTACT_ENDPOINT` is empty, no `fetch()` request is attempted and the user receives an explicit pre-release notice (_“Enquiry endpoint is not configured on this pre-release build — nothing was sent.”_).
+- **Contact by email:** With an empty `PUBLIC_CONTACT_ENDPOINT`, the page offers email links and address copying. No form or submission request is generated.
 - **Honeypot Field:** Hidden off-screen `website` input (`tabIndex={-1}`, `aria-hidden="true"`, `.honeypot-field`) silently drops automated bot submissions without network calls.
 - **Rate Limiting:** Enforces a `60`-second client-side cooldown via `sessionStorage` (`inkaa_contact_last_submitted_at`), failing gracefully if storage is restricted.
 - **Optional Turnstile Hook:** Supports explicit-render Cloudflare Turnstile verification when `PUBLIC_TURNSTILE_SITE_KEY` is set. Any future backend receiving `POST` payloads must enforce server-side validation, Turnstile `siteverify`, IP rate limiting, and CORS restrictions independently.
@@ -82,4 +82,4 @@ pnpm audit:build
 pnpm audit:deps
 ```
 
-`scripts/audit-build.mjs` exits non-zero on any `.map` file, `sourceMappingURL`, local path (`/Users/`, `/home/`, `inkaa_tech`), unexpected email, unapproved external URL, developer HTML comment, forbidden PNG chunk, SVG editor metadata, weak CSP (`'unsafe-inline'`/`'unsafe-eval'`), non-allowlisted file, or leaked unpublished route (`/careers`, `/newsroom`, `/press`, `/partners`, `/rss.xml`, or draft `/insights/*`).
+`scripts/audit-build.mjs` exits non-zero on any `.map` file, `sourceMappingURL`, local path (`/Users/`, `/home/`, `inkaa_tech`), unexpected email, unapproved external URL, developer HTML comment, forbidden WebP chunk, SVG editor metadata, weak CSP (`'unsafe-inline'`/`'unsafe-eval'`), non-allowlisted file, or leaked unpublished route (`/careers`, `/newsroom`, `/press`, `/partners`, `/rss.xml`, or draft `/insights/*`).

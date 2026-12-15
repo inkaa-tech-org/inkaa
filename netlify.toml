@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm build"
+  command = "pnpm build && pnpm audit:build"
   publish = "dist"
 
 [build.environment]

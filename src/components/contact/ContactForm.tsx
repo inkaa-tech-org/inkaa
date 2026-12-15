@@ -316,10 +316,10 @@ export function ContactForm({
             <circle cx="10" cy="6.25" r="0.85" fill="currentColor" />
           </svg>
           <div className="contact-banner__body">
-            <p className="contact-banner__title">Pre-release enquiry notice</p>
+            <p className="contact-banner__title">Email us directly</p>
             <p className="contact-banner__text">
-              Direct online enquiry submission is not enabled on this pre-release build. No messages
-              are transmitted or stored here.
+              Online submission is not enabled. Use the email link above to reach us. This form does
+              not send or store your message.
             </p>
           </div>
         </div>

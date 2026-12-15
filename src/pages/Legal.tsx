@@ -1,205 +1,336 @@
+import type { ReactNode } from 'react';
+import { SITE_CONFIG } from '../lib/site';
+
+const company = SITE_CONFIG.legalName;
+const email = SITE_CONFIG.email;
+const formEnabled = Boolean(import.meta.env.PUBLIC_CONTACT_ENDPOINT?.trim());
+const challengeEnabled = formEnabled && Boolean(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim());
+function Write({ subject }: { subject: string }) {
+  return <a href={'mailto:' + email + '?subject=' + encodeURIComponent(subject)}>{email}</a>;
+}
+
+type Topic = [id: string, heading: string, content: ReactNode];
+function documentPage(title: string, lead: string, topics: Topic[]) {
+  return {
+    title,
+    lead,
+    body: (
+      <article className="policy">
+        <div className="policy-intro">
+          <p>{company}</p>
+          <p>
+            Last updated <time dateTime="2026-12-14">14 December 2026</time>
+          </p>
+        </div>
+        <div className="policy-layout">
+          <nav aria-label="On this page" className="policy-menu">
+            {topics.map(([id, heading], i) => (
+              <a href={'#' + id} key={id}>
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {heading}
+              </a>
+            ))}
+          </nav>
+          <div className="policy-copy">
+            {topics.map(([id, heading, content]) => (
+              <section key={id} id={id} aria-labelledby={id + '-title'}>
+                <h2 id={id + '-title'}>{heading}</h2>
+                {content}
+              </section>
+            ))}
+          </div>
+        </div>
+        <div className="policy-end">
+          <a href="#top">Back to top ↑</a>
+          <a href="/contact">Contact INKAA ↗</a>
+        </div>
+      </article>
+    ),
+  };
+}
+
 export const legal = {
-  privacy: {
-    title: 'Privacy Notice',
-    lead: 'How this pre-release public website handles visitor information, browser storage, and enquiry submissions.',
-    body: (
-      <section
-        className="legal-section editorial-section--tight"
-        data-surface="light"
-        data-header-surface="light"
-        aria-labelledby="privacy-review-notice"
-      >
-        <div className="inkaa-container editorial-grid">
-          <div className="col-offset-reading editorial-prose legal-prose">
-            <div className="legal-notice" role="note" aria-labelledby="privacy-review-notice">
-              <h2 id="privacy-review-notice" className="type-h3 legal-notice__title">
-                Pre-release legal review notice
-              </h2>
-              <p className="type-small legal-notice__copy">
-                This text is prepared for INKAA’s private pre-release build and is explicitly
-                flagged for formal human legal review prior to public launch or commercial
-                operation.
-              </p>
-            </div>
-
-            <h2 className="type-h2">1. No third-party tracking or advertising cookies</h2>
-            <p className="type-body">
-              This static website sets no advertising, behavioural profiling, or cross-site
-              analytics cookies. Fonts, vector marks, and scripts are self-hosted without
-              third-party font or telemetry networks.
+  privacy: documentPage(
+    'Privacy Policy',
+    'You can explore INKAA without an account. Here’s what happens when you browse the site or send us an email.',
+    [
+      [
+        'scope',
+        'Browsing the site',
+        <>
+          <p>
+            {company} operates inkaa.tech. You can read our pages and explore the interactive scenes
+            without signing up or giving us your name, email address or phone number.
+          </p>
+          <p>
+            We don’t run advertising, analytics trackers or social tracking pixels on this website.
+            We don’t sell your personal information or build visitor profiles.
+          </p>
+        </>,
+      ],
+      [
+        'hosting',
+        'Website delivery',
+        <>
+          <p>
+            Netlify hosts this site. When your browser requests a page, Netlify processes technical
+            details such as your IP address, the page requested, the time and browser information.
+            It may record these details to deliver the site, diagnose errors and protect the service
+            against abuse.
+          </p>
+          <p>
+            Our images, typefaces and animation files are served with the site. Playing with tara or
+            rotating the terrain model does not send us a record of your movements.
+          </p>
+        </>,
+      ],
+      [
+        'storage',
+        'Cookies and tab storage',
+        <>
+          <p>
+            Our code sets no advertising or analytics cookies. Your browser’s session storage
+            remembers whether the home page introduction has played and which reaction tara should
+            show on your next tap. These settings stay in your tab.
+          </p>
+          <p>
+            Your browser normally clears this storage when you close the tab. You can also clear it
+            yourself or block storage and still use the site.
+          </p>
+        </>,
+      ],
+      [
+        'email',
+        'Contacting us',
+        <>
+          <p>
+            Choosing an email link opens a draft in your email app. You decide whether to send it.
+            We cannot read your draft. Copying our email address does not give us access to your
+            clipboard contents.
+          </p>
+          <p>
+            If you send a message, we receive your email address, the sender name your email app
+            provides, the message and any attachments. We use Gmail to receive and respond to
+            enquiries, handle complaints and keep track of follow-up conversations.
+          </p>
+          <p>
+            Please leave out passwords, government ID numbers, payment details, health records and
+            confidential technical material. If you are under 18, ask a parent or guardian to
+            contact us on your behalf.
+          </p>
+          {formEnabled && (
+            <p>
+              If you use the enquiry form, it sends your category, name, email, optional
+              organisation and message to our enquiry service. After submission, the browser stores
+              a timestamp in this tab to limit repeat submissions for 60 seconds.
+              {challengeEnabled &&
+                ' Cloudflare Turnstile processes browser and network details to check for automated submissions.'}
             </p>
-
-            <h2 className="type-h2">2. Client-side storage</h2>
-            <p className="type-body">
-              When an enquiry endpoint is configured on the Contact page, the browser records only a
-              temporary submission timestamp in <code>sessionStorage</code> to enforce a 60-second
-              rate-limiting cooldown between submissions. That value remains in the visitor’s
-              browser session and clears automatically when the tab is closed.
-            </p>
-
-            <h2 className="type-h2">3. Enquiry submissions and unconfigured builds</h2>
-            <p className="type-body">
-              On pre-release builds where no enquiry endpoint is configured, no form values are
-              transmitted to any server or stored persistently. When an endpoint is enabled, only
-              the fields voluntarily submitted on the Contact page (category, name, optional
-              organisation, email address, and message) are transmitted to handle the enquiry.
-            </p>
-
-            <h2 className="type-h2">4. Enquiries about privacy</h2>
-            <p className="type-body">
-              Questions regarding this notice may be directed through our{' '}
-              <a href="/contact">Contact page</a> once public submission is active.
-            </p>
-          </div>
-        </div>
-      </section>
-    ),
-  },
-  terms: {
-    title: 'Terms of Use',
-    lead: 'Conditions governing public access to INKAA’s corporate website and informational materials.',
-    body: (
-      <section
-        className="legal-section editorial-section--tight"
-        data-surface="light"
-        data-header-surface="light"
-        aria-labelledby="terms-review-notice"
-      >
-        <div className="inkaa-container editorial-grid">
-          <div className="col-offset-reading editorial-prose legal-prose">
-            <div className="legal-notice" role="note" aria-labelledby="terms-review-notice">
-              <h2 id="terms-review-notice" className="type-h3 legal-notice__title">
-                Pre-release legal review notice
-              </h2>
-              <p className="type-small legal-notice__copy">
-                These terms are drafted for INKAA’s pre-release website and require formal human
-                legal review prior to public launch.
-              </p>
-            </div>
-
-            <h2 className="type-h2">1. Informational purpose only</h2>
-            <p className="type-body">
-              Content on this website is provided solely to describe INKAA’s early-stage research
-              direction and engineering philosophy. Nothing published here constitutes a commercial
-              offer, binding technical specification, warranty of availability, or performance
-              guarantee.
-            </p>
-
-            <h2 className="type-h2">2. Forward-looking statements</h2>
-            <p className="type-body">
-              References to long-horizon domains—including Sky, Water, Space, and
-              Underground—describe intended future areas of engineering study rather than current
-              operational programmes or active deployments.
-            </p>
-
-            <h2 className="type-h2">3. Brand marks and intellectual property</h2>
-            <p className="type-body">
-              The INKAA name, its wordmarks and the Horizon emblem remain the property of INKAA and
-              may not be altered, recoloured, or used in misleading association without written
-              permission.
-            </p>
-
-            <h2 className="type-h2">4. Acceptable use</h2>
-            <p className="type-body">
-              Visitors may not attempt automated abuse of the Contact interface, bypass security
-              controls, or misrepresent affiliation with INKAA.
-            </p>
-          </div>
-        </div>
-      </section>
-    ),
-  },
-  accessibility: {
-    title: 'Accessibility',
-    lead: 'INKAA designs its public web experience to meet WCAG 2.2 Level AA across assistive technologies, keyboard navigation, and low-motion preferences.',
-    body: (
-      <section
-        className="legal-section editorial-section--tight"
-        data-surface="light"
-        data-header-surface="light"
-        aria-labelledby="a11y-measures-heading"
-      >
-        <div className="inkaa-container editorial-grid">
-          <div className="col-offset-reading editorial-prose legal-prose">
-            <h2 id="a11y-measures-heading" className="type-h2">
-              Measures built into this site
-            </h2>
-            <ul className="a11y-list">
-              <li className="type-body">
-                <strong>Keyboard navigation and focus visibility:</strong> Every interactive control
-                supports full keyboard operation, skip-to-content navigation, Escape dismissal for
-                open navigation panels, and high-contrast focus outlines adapted to light and dark
-                surfaces.
-              </li>
-              <li className="type-body">
-                <strong>Complete content without JavaScript or motion:</strong> Static-first HTML
-                ensures every page, navigation path, and domain summary remains readable when
-                JavaScript is disabled, and <code>prefers-reduced-motion</code> suppresses scroll
-                animation and WebGL loops.
-              </li>
-              <li className="type-body">
-                <strong>Typography.</strong> Dedicated fonts and generous line spacing keep the
-                lettering on Our Story legible.
-              </li>
-              <li className="type-body">
-                <strong>Accessible forms:</strong> Enquiry controls use explicit labels, grouped
-                fieldsets, inline validation linked via <code>aria-describedby</code>, and live
-                status announcements.
-              </li>
-            </ul>
-
-            <h2 className="type-h2">Reporting an accessibility barrier</h2>
-            <p className="type-body">
-              If you encounter a barrier while using this website, please share the page route and
-              assistive technology details via our <a href="/contact">Contact page</a>.
-            </p>
-          </div>
-        </div>
-      </section>
-    ),
-  },
-  security: {
-    title: 'Security posture',
-    lead: 'Our public web surface is built with minimal attack surface, strict Content Security Policy enforcement, and clear boundaries between public and internal work.',
-    body: (
-      <section
-        className="legal-section editorial-section--tight"
-        data-surface="light"
-        data-header-surface="light"
-        aria-labelledby="security-controls-heading"
-      >
-        <div className="inkaa-container editorial-grid">
-          <div className="col-offset-reading editorial-prose legal-prose">
-            <h2 id="security-controls-heading" className="type-h2">
-              Web architecture safeguards
-            </h2>
-            <ul className="security-list">
-              <li className="type-body">
-                <strong>Strict Content Security Policy:</strong> Scripts and stylesheets are
-                restricted to <code>'self'</code> without <code>'unsafe-inline'</code> or{' '}
-                <code>'unsafe-eval'</code>, backed by <code>object-src 'none'</code> and{' '}
-                <code>X-Frame-Options: DENY</code>.
-              </li>
-              <li className="type-body">
-                <strong>Zero production source maps:</strong> Compiled assets omit source maps,
-                internal build metadata, and unnecessary ancillary image chunks.
-              </li>
-              <li className="type-body">
-                <strong>Self-hosted assets:</strong> All typography, brand marks, and preview
-                graphics are served from the primary origin with no third-party tracking scripts.
-              </li>
-            </ul>
-
-            <h2 className="type-h2">Responsible disclosure</h2>
-            <p className="type-body">
-              If you observe a security vulnerability or misconfiguration on an INKAA public web
-              property, please report your findings responsibly through our{' '}
-              <a href="/contact">Contact page</a> under the General Enquiry category before public
-              disclosure. Do not test against systems or data outside publicly served pages.
-            </p>
-          </div>
-        </div>
-      </section>
-    ),
-  },
+          )}
+        </>,
+      ],
+      [
+        'handling',
+        'Sharing and retention',
+        <>
+          <p>
+            People at INKAA who handle your request may need to read it. Our hosting and email
+            providers process information to provide their services and may use infrastructure
+            outside your country. We may also disclose information when required by law or to
+            protect people or the service.
+          </p>
+          <p>
+            How long we keep correspondence depends on the enquiry, any follow-up, and applicable
+            legal or recordkeeping obligations. Technical logs and backup copies are subject to the
+            relevant provider’s retention arrangements. You can ask about the records connected to
+            your enquiry.
+          </p>
+        </>,
+      ],
+      [
+        'grievances',
+        'Privacy requests and grievances',
+        <>
+          <p>
+            For a privacy question or grievance, write to{' '}
+            <Write subject="Privacy enquiry or grievance" />. You can ask about information we hold,
+            request a correction or deletion, or withdraw consent where applicable.
+          </p>
+          <p>
+            Use the address you originally contacted us from if possible. Include the approximate
+            date and subject so we can find the exchange. We may need to confirm your identity
+            before responding. Some records may need to be retained by law.
+          </p>
+          <p>We’ll post any changes to this policy here and update the date above.</p>
+        </>,
+      ],
+    ]
+  ),
+  terms: documentPage(
+    'Terms and Conditions',
+    'These terms cover use of inkaa.tech, including our research descriptions, illustrations and interactive experiences.',
+    [
+      [
+        'scope',
+        'About this website',
+        <p>
+          {company} operates this site to share information about our company and research. These
+          terms apply when you use the site. If you do not agree, please stop using it. Our{' '}
+          <a href="/privacy">Privacy Policy</a> explains how we handle information.
+        </p>,
+      ],
+      [
+        'research',
+        'Research and illustrations',
+        <>
+          <p>
+            Our work begins on land. The other environments describe longer-term research interests.
+            Visuals, scenarios and simulations illustrate ideas. They do not establish product
+            availability, performance, certification or deployment.
+          </p>
+          <p>
+            Use this material for general information only. Do not rely on it to operate equipment,
+            assess real terrain or make safety-critical decisions. A separate written agreement
+            would govern any product, service or partnership.
+          </p>
+        </>,
+      ],
+      [
+        'ownership',
+        'Using our work',
+        <>
+          <p>
+            INKAA and its licensors retain their rights in the site’s text, visual identity,
+            illustrations, character designs, animations and software. Third-party materials remain
+            subject to their respective licences.
+          </p>
+          <p>
+            You may read and share links to public pages. For permission to reproduce our material
+            or use our name, logo or tara in your own work, contact{' '}
+            <Write subject="Permission to use INKAA material" />. Nothing here limits uses permitted
+            by law.
+          </p>
+        </>,
+      ],
+      [
+        'conduct',
+        'Acceptable use',
+        <p>
+          Use the site lawfully. Do not interfere with its operation, try to access private systems
+          or data, send abusive messages, impersonate another person, or imply that INKAA endorses
+          your work without permission.
+        </p>,
+      ],
+      [
+        'messages',
+        'Enquiries and submissions',
+        <p>
+          Contacting us does not create a contract, partnership or confidentiality agreement. Only
+          share information you’re entitled to send. Contact us first to arrange an appropriate
+          channel if a discussion needs confidential material.
+        </p>,
+      ],
+      [
+        'availability',
+        'Availability and responsibility',
+        <>
+          <p>
+            Pages can change or become unavailable. We aim to keep our information accurate, but it
+            may contain errors or become outdated. Please check material points with us before
+            relying on them.
+          </p>
+          <p>
+            To the extent permitted by law, we exclude liability for indirect or consequential
+            losses arising from use of this site. These terms do not limit rights or liabilities
+            that applicable law does not allow us to exclude.
+          </p>
+        </>,
+      ],
+      [
+        'law',
+        'Applicable law and changes',
+        <p>
+          These terms are governed by Indian law, subject to mandatory rights that apply where you
+          live. If we change the terms, we’ll publish the revised version here with an updated date.
+          For questions or grievances, email <Write subject="Website terms or grievance" />.
+        </p>,
+      ],
+    ]
+  ),
+  accessibility: documentPage(
+    'Accessibility',
+    'How to navigate the site, use interactive features and ask for help if something gets in your way.',
+    [
+      [
+        'access',
+        'Our aim',
+        <p>
+          We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA. We check
+          the site with automated tests and keyboard navigation. These checks cannot cover every
+          combination of device, browser and assistive technology.
+        </p>,
+      ],
+      [
+        'navigation',
+        'Moving around',
+        <p>
+          Use Tab and Shift + Tab to move between controls. The first link skips to the main
+          content. Press Enter to follow a link, Enter or Space to activate a button, and Escape to
+          close an open menu. On smaller screens the buttons next to section names expand their
+          links.
+        </p>,
+      ],
+      [
+        'controls',
+        'Exploring the scenes',
+        <p>
+          On the home page, select an environment by name. On <a href="/research">Research</a>, use
+          the terrain buttons or focus the model and use the arrow keys. Home resets the view. All
+          core reading and contact links are available without interacting with tara or the model.
+        </p>,
+      ],
+      [
+        'help',
+        'Report a barrier',
+        <p>
+          Email <Write subject="Accessibility help" /> with the page address, what you were trying
+          to do and where you got stuck. If helpful, tell us which browser or assistive technology
+          you use, or ask for the information in another format.
+        </p>,
+      ],
+    ]
+  ),
+  security: documentPage(
+    'Website Security',
+    'How to report a website issue and protect your information when you contact us.',
+    [
+      [
+        'report',
+        'Report a concern',
+        <p>
+          Send a private email to <Write subject="Website security report" />. Include the affected
+          page, when you noticed the issue, and a brief description of the impact. Remove personal
+          information, credentials and sensitive technical details.
+        </p>,
+      ],
+      [
+        'scope',
+        'Respect privacy',
+        <p>
+          Please stop if you encounter someone else’s data. Do not copy it or include it in your
+          report. Avoid interrupting the site or attempting to access restricted information. This
+          page does not grant permission to test any system.
+        </p>,
+      ],
+      [
+        'contact',
+        'Recognise our contact channel',
+        <p>
+          This website has no login or registration page. We do not ask for passwords, one-time
+          codes or payment information. If a message claiming to be from INKAA seems suspicious,
+          start a new email to <Write subject="Verify a message" /> instead of replying.
+        </p>,
+      ],
+    ]
+  ),
 };

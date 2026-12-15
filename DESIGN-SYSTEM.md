@@ -62,7 +62,7 @@ All web SVG marks live in `public/brand/` (sanitized copies from `logos/logos/`)
 2. **Transparent Flare:** The Horizon flare opening through the circle must remain strictly transparent—never filled with background colour or replaced by a solid overlay.
 3. **Clear Space:** Maintain at least `0.25 × symbol diameter` around the complete logo.
 4. **Wordmark Preservation:** The outlined lowercase Avenir Next Demi Bold paths must never be recreated in another typeface or distorted in aspect ratio.
-5. **Favicons & Manifest:** Served from `/favicon.ico`, `/favicon-dark.svg`, `/favicon-light.svg`, `/apple-touch-icon.png` (`180×180`), `/icon-dark-{192,512}.png`, `/icon-light-{192,512}.png`, and `/site.webmanifest` (`#101D2C` theme/background).
+5. **Favicons and manifest** use the two supplied SVG favicons, `/apple-touch-icon.webp` (180×180) and `/icon-dark-{192,512}.webp`.
 
 ---
 

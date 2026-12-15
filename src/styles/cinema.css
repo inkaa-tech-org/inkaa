@@ -13,10 +13,6 @@ body {
 .site-header {
   --gutter-inline: var(--frame);
 }
-.site-header[data-surface='dark'] {
-  background: var(--inkaa-midnight-alpha-88);
-  backdrop-filter: blur(13px);
-}
 .site-header__cta,
 .solid {
   border-radius: 0;
@@ -93,7 +89,7 @@ main .label,
   bottom: 0;
   width: 3px;
   pointer-events: none;
-  z-index: 45;
+  z-index: 10;
 }
 .rail > div {
   height: 100%;
@@ -166,17 +162,7 @@ main .label + h2 {
   max-width: 40ch;
 }
 .plate-stack {
-  mask-image: none;
   top: calc(50svh - min(30svh, 21vw) + 2rem);
-}
-.plate-stack > div {
-  transform: translateY(2rem) scale(0.97);
-  transition:
-    opacity 0.52s,
-    transform 0.85s var(--sweep);
-}
-.plate-stack .selected {
-  transform: none;
 }
 .scope {
   position: relative;
@@ -213,9 +199,9 @@ main .label + h2 {
 .architecture a,
 .use-cases a {
   transition:
-    background 0.35s,
+    background-color 0.35s,
     color 0.35s,
-    padding 0.5s var(--sweep);
+    box-shadow 0.35s;
 }
 .architecture a:hover,
 .architecture a:focus-visible,
@@ -224,10 +210,6 @@ main .label + h2 {
   background: var(--inkaa-midnight);
   color: var(--inkaa-ivory);
   --surface-muted: var(--inkaa-ivory-85);
-  padding-inline: 1.25rem;
-}
-.use-cases a:is(:hover, :focus-visible) {
-  padding-inline: 0;
   box-shadow:
     0.75rem 0 var(--inkaa-midnight),
     -0.75rem 0 var(--inkaa-midnight);
@@ -374,22 +356,22 @@ main .label + h2 {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the same animation when a photo leaves the viewport. */
+  .hero .film img,
+  .panoramic .strips img,
+  .band > .landscape img,
+  .scope img {
+    animation: projection 12s ease-in-out alternate infinite paused;
+  }
   .hero.in-view .film img,
-  .panoramic.in-view img,
+  .panoramic.in-view .strips img,
   .band.in-view > .landscape img,
   .selected .scope img,
   .domain.in-view .scope img {
-    animation: projection 12s ease-in-out alternate infinite;
+    animation-play-state: running;
   }
-  .panoramic.in-view img {
-    animation-duration: 5s;
-    animation-iteration-count: 1;
-    animation-fill-mode: forwards;
-  }
-  .page-head h1 {
-    animation: title-rise 1s var(--sweep) backwards;
-  }
-  .architecture.in-view .stratum {
+
+  .architecture.seen .stratum {
     animation: lift-stack 1.2s var(--sweep) backwards;
   }
   .architecture .part-1 {
@@ -401,14 +383,14 @@ main .label + h2 {
   .architecture .part-3 {
     animation-delay: 0.3s;
   }
-  .in-view .symbol path {
+  .seen .symbol path {
     stroke-dasharray: 1400;
     animation: diagram 3s var(--sweep) both;
   }
-  .in-view .symbol path:nth-child(even) {
+  .seen .symbol path:nth-child(even) {
     animation-delay: 0.18s;
   }
-  .in-view .symbol path:nth-child(3n) {
+  .seen .symbol path:nth-child(3n) {
     animation-delay: 0.32s;
   }
   .mobile-drawer:not([hidden]) .mobile-drawer__group {
@@ -419,15 +401,6 @@ main .label + h2 {
   }
   .site-header__panel:not([hidden]) .site-header__panel-item {
     animation: rise 0.5s var(--sweep);
-  }
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root) {
-    animation: arrive 0.23s ease reverse;
-  }
-  ::view-transition-new(root) {
-    animation: trace-scope 0.45s var(--sweep);
   }
 }
 @media (max-width: 1100px) {
@@ -484,10 +457,6 @@ main .label + h2 {
 
   .architecture a {
     gap: 0.8rem;
-  }
-  .architecture a:is(:hover, :focus-visible),
-  .use-cases a:is(:hover, :focus-visible) {
-    padding-inline: 0.6rem;
   }
   .page-head h1,
   .page-head .two h1 {

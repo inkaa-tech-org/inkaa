@@ -1,0 +1,187 @@
+.companion .gear {
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 180px 155px;
+  transform: scale(0.83);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.32s var(--sweep),
+    visibility 0s 0.32s;
+}
+[data-flight='sky'] .sky-kit,
+[data-flight='water'] .water-kit,
+[data-flight='space'] .space-kit,
+[data-flight='underground'] .underground-kit {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.08s, 0.04s, 0s;
+}
+.companion[data-flight] svg {
+  animation: none;
+}
+.companion[data-flight='water'] .gaze > :is(.gasp, .smile, .laugh, .pout) {
+  display: none;
+}
+.companion[data-flight='water'] .fin-right {
+  animation: none;
+}
+@keyframes touchdown {
+  0% {
+    transform: translateY(var(--fall, -54%)) rotate(-13deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
+  }
+  47% {
+    transform: translateY(0) rotate(0);
+    animation-timing-function: ease-out;
+  }
+  51% {
+    transform: scale(1.065, 0.9);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.66, 1);
+  }
+  68% {
+    transform: translateY(-12%) rotate(4deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33);
+  }
+  84% {
+    transform: translateY(0) rotate(0);
+  }
+  87% {
+    transform: scale(1.022, 0.96);
+  }
+  94% {
+    transform: translateY(-2%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes soar {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  29% {
+    transform: translate(-4%, -7%) rotate(-9deg);
+  }
+  72% {
+    transform: translate(4%, 5%) rotate(8deg);
+  }
+}
+@keyframes glide-wing {
+  to {
+    transform: rotate(-8deg) scaleY(0.93);
+  }
+}
+@keyframes dive {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(-3%, 8%) rotate(-6deg);
+  }
+  78% {
+    transform: translate(1%, -2%) rotate(2deg);
+  }
+}
+@keyframes exhale {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.45);
+  }
+  14% {
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(-50px, -118px) scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-30px, -248px) scale(1.15);
+  }
+}
+@keyframes drift-eva {
+  0%,
+  100% {
+    transform: translate(-2%, 0) rotate(0);
+  }
+  50% {
+    transform: translate(3%, -10%) rotate(12deg);
+  }
+}
+@keyframes float-arm {
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes auger-spin {
+  to {
+    transform: translateY(32px);
+  }
+}
+@keyframes bore {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companion[data-flight='land'] svg {
+    transform-origin: 50% 88%;
+    animation: touchdown 1.14s ease-in-out both;
+  }
+  .companion[data-flight='sky'] svg {
+    animation: soar 5s ease-in-out infinite;
+  }
+  [data-flight='sky'] .wing-panel {
+    transform-origin: 60px 165px;
+    animation: glide-wing 1.85s ease-in-out infinite alternate;
+  }
+  .companion[data-flight='water'] svg {
+    animation: dive 5.5s ease-in-out infinite;
+  }
+  [data-flight='water'] .air circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: exhale 3.2s ease-out infinite both;
+  }
+  [data-flight='water'] .air circle:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+  [data-flight='water'] .air circle:nth-child(3) {
+    animation-delay: 0.85s;
+  }
+  .companion[data-flight='space'] svg {
+    animation: drift-eva 7s ease-in-out infinite;
+  }
+  [data-flight='space'] .salute,
+  [data-flight='space'] .eva-arm {
+    transform-origin: 91px 260px;
+    animation: float-arm 3s ease-in-out infinite alternate;
+  }
+  [data-flight='space'] .salute {
+    animation-delay: -1.8s;
+  }
+  .companion[data-flight='underground'] svg {
+    animation: bore 2.7s ease-in-out infinite;
+  }
+  [data-flight='underground'] .flutes {
+    animation: auger-spin 0.29s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion .gear {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 690px) {
+  .companion {
+    --fall: -28%;
+  }
+}

@@ -38,5 +38,5 @@ Complete and record every gate below before moving INKAA's corporate website fro
 
 - [ ] Verify HTTP `200` on all 27 published routes and HTTP `404` on `/404` and unknown paths.
 - [ ] Inspect live HTTP response headers (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`) on the production host.
-- [ ] Confirm `/sitemap-index.xml`, `/robots.txt`, `/site.webmanifest`, and `/og/*.png` resolve cleanly with the production origin.
+- [ ] Confirm `/sitemap-index.xml`, `/robots.txt`, `/site.webmanifest`, and `/og/*.webp` resolve cleanly with the production origin.
 - [ ] Submit one live end-to-end test enquiry through `/contact` and confirm delivery and rate-limit cooldown behaviour.

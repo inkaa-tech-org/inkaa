@@ -100,6 +100,18 @@
   letter-spacing: -0.043em;
   color: var(--inkaa-ivory);
 }
+#site-footer .signature-email {
+  display: block;
+  width: fit-content;
+  margin-top: 0.8rem;
+  padding-block: 0.4rem;
+  font: 500 clamp(0.94rem, 1.2vw, 1.25rem) var(--font-mono);
+  letter-spacing: 0;
+}
+#site-footer .signature-email:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
 #site-footer .footer-main nav {
   gap: 0 3vw;
   width: 100%;
@@ -255,10 +267,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .estuary.in-view .summit {
+  .estuary.seen .summit {
     animation: emerge 1.6s var(--sweep) both;
   }
-  .estuary.in-view .lake canvas {
+  .estuary.seen .lake canvas {
     animation: arrive 1.2s 0.5s both;
   }
 }
@@ -340,7 +352,7 @@
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 100;
+  z-index: 30;
   pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;

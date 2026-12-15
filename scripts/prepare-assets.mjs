@@ -1,52 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { illustrations } from './illustrations.mjs';
 import subsetFont from 'subset-font';
 import { buildHeadersFileContent } from '../src/lib/csp.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const STRIPPABLE_PNG_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME', 'pHYs']);
-
-/**
- * Strip ancillary metadata chunks from a PNG buffer while preserving image integrity.
- * @param {Buffer} buffer
- * @returns {Buffer}
- */
-export function stripPngMetadata(buffer) {
-  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    throw new Error('Invalid PNG signature');
-  }
-
-  const keptChunks = [PNG_SIGNATURE];
-  let offset = 8;
-
-  while (offset < buffer.length) {
-    if (offset + 12 > buffer.length) {
-      throw new Error('Corrupt PNG chunk header');
-    }
-    const length = buffer.readUInt32BE(offset);
-    const type = buffer.subarray(offset + 4, offset + 8).toString('ascii');
-    const chunkEnd = offset + 12 + length;
-    if (chunkEnd > buffer.length) {
-      throw new Error(`Truncated PNG chunk: ${type}`);
-    }
-
-    if (!STRIPPABLE_PNG_CHUNKS.has(type)) {
-      keptChunks.push(buffer.subarray(offset, chunkEnd));
-    }
-
-    offset = chunkEnd;
-    if (type === 'IEND') {
-      break;
-    }
-  }
-
-  return Buffer.concat(keptChunks);
-}
 
 /**
  * Sanitize and validate a brand SVG string: removes XML comments/declarations/metadata
@@ -82,16 +44,6 @@ function sanitizeBrandSvg(rawSvg, sourceLabel) {
   return `${svg}\n`;
 }
 
-async function copyStrippedPng(srcRel, destRel) {
-  const srcPath = path.join(ROOT_DIR, srcRel);
-  const destPath = path.join(PUBLIC_DIR, destRel);
-  await fs.mkdir(path.dirname(destPath), { recursive: true });
-  const raw = await fs.readFile(srcPath);
-  const stripped = stripPngMetadata(raw);
-  await fs.writeFile(destPath, stripped);
-  return stripped.length;
-}
-
 async function copySanitizedSvg(srcRel, destRel) {
   const srcPath = path.join(ROOT_DIR, srcRel);
   const destPath = path.join(PUBLIC_DIR, destRel);
@@ -116,12 +68,36 @@ export async function prepareAssets() {
   for (const name of ['land', 'sky', 'water', 'space', 'underground']) {
     for (const size of ['', '-sm']) {
       const file = 'scenes/' + name + size + '.webp';
-      report.push(['/' + file, await copyBinary(file, file)]);
+      const image = await sharp(path.join(ROOT_DIR, file))
+        .webp({ quality: 88, effort: 4 })
+        .toBuffer();
+      await fs.mkdir(path.join(PUBLIC_DIR, 'scenes'), { recursive: true });
+      await fs.writeFile(path.join(PUBLIC_DIR, file), image);
+      report.push(['/' + file, image.length]);
     }
   }
 
-  // 1. Favicons & App Icons
-  report.push(['/favicon.ico', await copyBinary('logos/digital/favicon-dark.ico', 'favicon.ico')]);
+  report.push(...(await illustrations(PUBLIC_DIR)));
+
+  // Retire only the old outputs of this generator in existing checkouts.
+  for (const icon of [
+    'favicon.ico',
+    'apple-touch-icon.png',
+    'icon-dark-192.png',
+    'icon-dark-512.png',
+    'icon-light-192.png',
+    'icon-light-512.png',
+  ]) {
+    await fs.rm(path.join(PUBLIC_DIR, icon), { force: true });
+  }
+  for (const size of [180, 192, 512]) {
+    const dest = size === 180 ? 'apple-touch-icon.webp' : 'icon-dark-' + size + '.webp';
+    const icon = await sharp(path.join(ROOT_DIR, 'logos/digital/icon-dark-' + size + '.png'))
+      .webp({ lossless: true })
+      .toBuffer();
+    await fs.writeFile(path.join(PUBLIC_DIR, dest), icon);
+    report.push(['/' + dest, icon.length]);
+  }
   report.push([
     '/favicon-dark.svg',
     await copySanitizedSvg('logos/digital/favicon-dark.svg', 'favicon-dark.svg'),
@@ -130,27 +106,6 @@ export async function prepareAssets() {
     '/favicon-light.svg',
     await copySanitizedSvg('logos/digital/favicon-light.svg', 'favicon-light.svg'),
   ]);
-  report.push([
-    '/apple-touch-icon.png',
-    await copyStrippedPng('logos/digital/icon-dark-180.png', 'apple-touch-icon.png'),
-  ]);
-  report.push([
-    '/icon-dark-192.png',
-    await copyStrippedPng('logos/digital/icon-dark-192.png', 'icon-dark-192.png'),
-  ]);
-  report.push([
-    '/icon-dark-512.png',
-    await copyStrippedPng('logos/digital/icon-dark-512.png', 'icon-dark-512.png'),
-  ]);
-  report.push([
-    '/icon-light-192.png',
-    await copyStrippedPng('logos/digital/icon-light-192.png', 'icon-light-192.png'),
-  ]);
-  report.push([
-    '/icon-light-512.png',
-    await copyStrippedPng('logos/digital/icon-light-512.png', 'icon-light-512.png'),
-  ]);
-
   // 2. Web Manifest
   const manifest = {
     name: 'INKAA',
@@ -160,14 +115,14 @@ export async function prepareAssets() {
     theme_color: '#101D2C',
     icons: [
       {
-        src: '/icon-dark-192.png',
+        src: '/icon-dark-192.webp',
         sizes: '192x192',
-        type: 'image/png',
+        type: 'image/webp',
       },
       {
-        src: '/icon-dark-512.png',
+        src: '/icon-dark-512.webp',
         sizes: '512x512',
-        type: 'image/png',
+        type: 'image/webp',
       },
     ],
   };
@@ -254,6 +209,8 @@ export async function prepareAssets() {
     '## Key Facts',
     '',
     '- Tagline: Beyond human limits. / Beyond the horizon.',
+    '- Company: INKAA TECHNOLOGIES PVT LTD',
+    '- Priority application: Defence and security.',
     '- Current Engineering Focus: Land (autonomous terrestrial mobility, terrain perception, and resilient field robotics).',
     '- Long-Term Aspirations: Sky, Water, Space, and Underground (research directions; not commercial products).',
     '- Research Approach: Simulation-first falsification before physical trials, with clear human authority and safety limits.',
@@ -274,10 +231,10 @@ export async function prepareAssets() {
     `- Simulation: ${siteUrl}/technology/simulation`,
     `- Research: ${siteUrl}/research`,
     `- Applications Overview: ${siteUrl}/applications`,
+    `- Defence and Security: ${siteUrl}/applications/defence-and-security`,
     `- Industrial Logistics: ${siteUrl}/applications/industrial-logistics`,
     `- Infrastructure: ${siteUrl}/applications/infrastructure`,
     `- Emergency Response: ${siteUrl}/applications/emergency-response`,
-    `- Defence and Security: ${siteUrl}/applications/defence-and-security`,
     `- Company: ${siteUrl}/company`,
     `- Our Story: ${siteUrl}/company/our-story`,
     `- Principles: ${siteUrl}/company/principles`,

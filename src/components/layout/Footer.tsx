@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../../lib/site';
 import { PRIMARY_NAV_ITEMS, FOOTER_COLUMNS } from '../../lib/navigation';
 import { Landscape } from '../Cinema';
 import { Arrow } from '../Art';
@@ -11,6 +12,9 @@ export function Footer() {
           <p>
             Robotics and autonomy, <br />
             starting on land.
+            <a className="signature-email" href={'mailto:' + SITE_CONFIG.email}>
+              {SITE_CONFIG.email}
+            </a>
           </p>
         </div>
         <nav aria-label="Footer">
@@ -55,9 +59,7 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <a href="/" aria-label="INKAA home">
-          © INKAA
-        </a>
+        <a href="/">© {SITE_CONFIG.legalName}</a>
         {FOOTER_COLUMNS.at(-1)?.links.map(({ label, href }) => (
           <a key={href} href={href}>
             {label}

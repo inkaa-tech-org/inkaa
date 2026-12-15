@@ -43,9 +43,6 @@ const ALL_EXPECTED_HTML_ROUTES = [...EXPECTED_HTTP_200_ROUTES, '/404'];
 const FORBIDDEN_UNPUBLISHED_PREFIXES = ['/careers', '/newsroom', '/press', '/partners', '/rss.xml'];
 
 const FORBIDDEN_EXTENSIONS = new Set(['.map', '.eps', '.md', '.log', '.ts', '.tsx']);
-const FORBIDDEN_PNG_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME']);
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
 const TEXT_SCAN_EXTENSIONS = new Set([
   '.html',
   '.js',
@@ -152,29 +149,26 @@ function htmlFileToRoute(webPath) {
   return webPath.slice(0, -'.html'.length);
 }
 
-/**
- * Inspect PNG binary chunks for forbidden ancillary metadata.
- * @param {Buffer} buffer
- * @returns {string[]}
- */
-function findForbiddenPngChunks(buffer) {
-  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    return ['INVALID_PNG_SIGNATURE'];
+// WebP stores metadata as optional RIFF chunks, with a pad byte for odd sizes.
+function inspectWebp(bytes) {
+  if (
+    bytes.length < 20 ||
+    bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+    bytes.toString('ascii', 8, 12) !== 'WEBP' ||
+    bytes.readUInt32LE(4) + 8 !== bytes.length
+  )
+    return 'Invalid WebP header';
+  let image = false;
+  for (let offset = 12; offset < bytes.length;) {
+    if (offset + 8 > bytes.length) return 'Truncated WebP header';
+    const code = bytes.toString('ascii', offset, offset + 4);
+    const size = bytes.readUInt32LE(offset + 4);
+    offset += 8 + size + (size % 2);
+    if (offset > bytes.length) return 'Truncated WebP chunk';
+    if (['XMP ', 'EXIF', 'ICCP'].includes(code)) return 'Unexpected WebP metadata ' + code;
+    if (code === 'VP8 ' || code === 'VP8L') image = true;
   }
-  const found = [];
-  let offset = 8;
-  while (offset + 12 <= buffer.length) {
-    const length = buffer.readUInt32BE(offset);
-    const type = buffer.subarray(offset + 4, offset + 8).toString('ascii');
-    if (FORBIDDEN_PNG_CHUNKS.has(type)) {
-      found.push(type);
-    }
-    offset += 12 + length;
-    if (type === 'IEND') {
-      break;
-    }
-  }
-  return found;
+  return image ? null : 'Missing WebP image';
 }
 
 /**
@@ -300,15 +294,12 @@ async function runAudit() {
       findings.push(`Non-allowlisted file in dist: ${webPath}`);
     }
 
-    // 4. Binary PNG metadata check
-    if (ext === '.png') {
-      const buf = await fs.readFile(absPath);
-      const badChunks = findForbiddenPngChunks(buf);
-      if (badChunks.length > 0) {
-        findings.push(
-          `Forbidden PNG ancillary metadata chunks [${badChunks.join(', ')}] in ${webPath}`
-        );
-      }
+    // 4. Verify WebP structure and reject unexpected raster formats.
+    if (ext === '.webp') {
+      const issue = inspectWebp(await fs.readFile(absPath));
+      if (issue) findings.push(issue + ' in ' + webPath);
+    } else if (['.png', '.jpeg', '.jpg', '.gif', '.ico', '.avif'].includes(ext)) {
+      findings.push('Use WebP or SVG for ' + webPath);
     }
 
     // 5. Text / SVG / HTML / JS / CSS content checks
@@ -328,6 +319,8 @@ async function runAudit() {
 
       const emailMatches = text.match(EMAIL_PATTERN) ?? [];
       for (const email of emailMatches) {
+        // The public contact address is approved only in rendered pages.
+        if (ext === '.html' && email === 'hi@inkaa.tech') continue;
         // Ignore GSAP's upstream banner email if preserved inside a /assets/*.js legal comment
         const isUpstreamGsapBanner =
           webPath.startsWith('/assets/') &&
@@ -458,7 +451,7 @@ async function runAudit() {
     '2. Exact allowlist matching against `scripts/public-asset-allowlist.json`, `/assets/*`, `/sitemap*.xml`, and the 28 canonical HTML routes',
     '3. Exclusion of `/careers`, `/newsroom`, `/press`, `/partners`, `/rss.xml`, `/404` from sitemaps, and unpublished `/insights/*` drafts',
     '4. Zero `sourceMappingURL=`, `sourceURL=`, local paths, unexpected emails, or unapproved external URLs across all text assets',
-    '5. Zero forbidden PNG ancillary metadata chunks (`tEXt`, `zTXt`, `iTXt`, `eXIf`, `tIME`) and zero SVG editor/XMP metadata',
+    '5. WebP files have valid image chunks and no embedded metadata and zero SVG editor/XMP metadata',
     '6. Strict `<meta http-equiv="Content-Security-Policy">` hygiene and zero developer HTML comments',
     '',
     '## Findings',

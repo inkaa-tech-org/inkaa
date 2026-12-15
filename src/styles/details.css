@@ -1,0 +1,258 @@
+.flare-pointer {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .fine-pointer :is(header, main),
+  .fine-pointer :is(header, main) * {
+    cursor: none !important;
+  }
+  .flare-pointer.tracking {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    z-index: 100;
+    width: 1px;
+    height: 1px;
+    will-change: transform;
+  }
+  .flare-pointer::before,
+  .flare-pointer::after {
+    position: absolute;
+    content: '';
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    aspect-ratio: 1;
+    transition:
+      scale 0.36s var(--sweep),
+      opacity 0.25s,
+      rotate 0.5s var(--sweep);
+  }
+  .flare-pointer::before {
+    width: 20px;
+    background: url(/brand/inkaa-icon-ivory.svg) center/contain no-repeat;
+    filter: drop-shadow(0 1px 1px #101d2c);
+    border-radius: 50%;
+    background-color: var(--inkaa-midnight);
+  }
+  .flare-pointer::after {
+    width: 38px;
+    opacity: 0;
+    border-radius: 50%;
+    border: 1px solid #f4f2ecb3;
+    box-shadow: 0 0 0 1px #101d2c52;
+    scale: 0.6;
+  }
+  .flare-pointer.intent::after {
+    opacity: 1;
+    scale: 1;
+  }
+  .flare-pointer.intent::before {
+    scale: 0.64;
+    rotate: 90deg;
+  }
+  .flare-pointer.pressed::after {
+    scale: 0.72;
+  }
+  .flare-pointer.pressed::before {
+    scale: 0.47;
+  }
+  .fine-pointer main :is(p, textarea, input, select, pre, code) {
+    cursor: text !important;
+  }
+  .fine-pointer main [data-terrain] canvas {
+    cursor: grab !important;
+  }
+  .fine-pointer main [data-terrain] canvas:active {
+    cursor: grabbing !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(main .action, main .cue, .site-header__cta, .direct-email, .email-line button):not(.hero *) {
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+    transition:
+      translate 0.5s var(--sweep),
+      scale 0.25s var(--sweep),
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .magnetic {
+    transition-duration: 0.19s !important;
+  }
+  :is(
+      main .action,
+      main .cue,
+      .site-header__cta,
+      .direct-email,
+      .email-line button,
+      .site-nav__toggle
+    ):not(.hero *):active {
+    scale: 0.96;
+  }
+  .site-header__cta::after,
+  .field-index a small,
+  .mail-topics a svg,
+  .use-cases a > svg:last-child {
+    transition:
+      translate 0.48s var(--sweep),
+      rotate 0.4s var(--sweep),
+      transform 0.4s var(--sweep);
+  }
+  .site-header__cta:hover::after {
+    translate: 2px -2px;
+  }
+  .field-index a:hover small {
+    translate: 0.25rem 0;
+  }
+  .mail-topics a:hover svg,
+  .use-cases a:hover > svg:last-child {
+    translate: 0.2rem -0.1rem;
+  }
+  .companion .eye {
+    transition: translate 0.21s var(--sweep);
+  }
+}
+.refraction > *:not(.shell-light) > *,
+.shell-light {
+  opacity: 0;
+  transition: opacity 0.44s;
+}
+.companion[data-light='land'] .reflected-land,
+.companion[data-light='alpine'] .reflected-land {
+  opacity: 0.29;
+}
+.companion[data-light='sky'] .reflected-sky {
+  opacity: 0.52;
+}
+.companion[data-light='water'] .reflected-water {
+  opacity: 0.5;
+}
+.companion[data-light='space'] .reflected-space {
+  opacity: 0.58;
+}
+.companion[data-light='underground'] .reflected-underground {
+  opacity: 0.19;
+}
+.companion[data-light]:not([data-light='']) .shell-light {
+  opacity: 0.54;
+}
+[data-dawn='lit'] .companion[data-light='land'] .reflected-land {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-light='water'] .reflected-water,
+  [data-light='sky'] .reflected-sky,
+  [data-light='space'] .reflected-space,
+  [data-light='land'] .reflected-land {
+    animation: visor-light 5.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes visor-light {
+  from {
+    transform: translate(-9px, -6px);
+  }
+  to {
+    transform: translate(14px, 6px);
+  }
+}
+/* Keep the lighting fixed to the frame. The photo already moves beneath it. */
+.air,
+.air::before,
+.air::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.air {
+  overflow: hidden;
+  isolation: isolate;
+}
+.air::before,
+.air::after {
+  content: '';
+  inset: -12%;
+}
+[data-climate='land'] > .air::before,
+[data-climate='sky'] > .air::before {
+  background:
+    radial-gradient(ellipse 42% 11% at 68% 51%, #f4f2ec66, transparent),
+    radial-gradient(ellipse 27% 5% at 38% 50%, #f4f2ec4d, transparent),
+    radial-gradient(ellipse 52% 14% at 20% 68%, #f4f2ec36, transparent);
+}
+[data-climate='sky'] > .air::after {
+  background:
+    radial-gradient(ellipse 40% 13% at 65% 64%, #f4f2ec59, transparent),
+    radial-gradient(ellipse 50% 25% at 45% 30%, #f4f2ec4a, transparent);
+}
+[data-climate='water'] > .air::before {
+  background: conic-gradient(
+    from 155deg at 65% 3%,
+    transparent,
+    #f4f2ec09 18deg,
+    #f4f2ec4d 24deg,
+    transparent 31deg,
+    #f4f2ec38 47deg,
+    transparent 58deg,
+    #f4f2ec42 63deg,
+    transparent 69deg
+  );
+  mask-image: linear-gradient(#101d2c, transparent 86%);
+}
+[data-climate='water'] > .air::after {
+  background: radial-gradient(ellipse at 55% 0%, #f4f2ec4a, transparent 57%);
+}
+[data-climate='space'] > .air::before {
+  background: radial-gradient(ellipse at 70% 52%, #f4f2ec30, transparent 32%);
+}
+[data-climate='space'] > .air::after {
+  background:
+    radial-gradient(circle at 22% 27%, #f4f2ecdb, transparent 1.6px),
+    radial-gradient(circle at 61% 37%, #f4f2ec80, transparent 1.6px),
+    radial-gradient(circle at 26% 67%, #f4f2ec88, transparent 1.35px),
+    radial-gradient(circle at 89% 24%, #f4f2eca6, transparent 1.5px);
+  background-size:
+    209px 197px,
+    193px 239px,
+    214px 271px,
+    311px 199px;
+}
+[data-climate='underground'] > .air::before {
+  background:
+    radial-gradient(ellipse 28% 72% at 59% 6%, #f4f2ec42, transparent),
+    radial-gradient(ellipse 24% 8% at 35% 84%, #f4f2ec2b, transparent);
+}
+main .atlas a > .air {
+  z-index: 0;
+}
+/* Blend edges once over the composite. Masking the individual photos
+   makes the edges brighten whenever both images are painted. */
+.plate-stack::after,
+.domain .scope::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--inkaa-midnight), transparent 12% 83%, var(--inkaa-midnight));
+}
+main .field-overlook > .field-photo,
+main .field-summit > .field-photo {
+  mask-image: linear-gradient(transparent, #101d2c 19% 77%, transparent);
+}
+main .field-bench .field-photo,
+main .field-span .field-photo {
+  mask-image: linear-gradient(90deg, transparent, #101d2c 18% 86%, transparent);
+}
+.folio .folio-print > .air {
+  z-index: 0;
+}
+.folio .folio-print::after {
+  z-index: 1;
+}
+.folio-depth .folio-print::after {
+  background:
+    linear-gradient(90deg, #101d2ce0, transparent 85%),
+    linear-gradient(#101d2c 12%, #101d2c99 44%, #101d2c00 60%, #101d2c 96%);
+}
+.folio-horizon .folio-print {
+  opacity: 0.58;
+}

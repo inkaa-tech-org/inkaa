@@ -1,3 +1,4 @@
+import { MailTopics } from '../components/Mail';
 import { renderToString } from 'react-dom/server';
 import ContactForm from '../components/contact/ContactForm';
 import { INQUIRY_CATEGORIES } from '../components/contact/contactSchema';
@@ -8,6 +9,7 @@ const turnstileScriptUrl = turnstileKey
   : '';
 
 export function Contact() {
+  if (!contactEndpoint) return <MailTopics />;
   return (
     <section
       className="contact-section editorial-section--tight"
@@ -39,10 +41,10 @@ export function Contact() {
         </div>
 
         <aside className="contact-section__guide-col" aria-label="Enquiry guidance">
-          <h2 className="type-h3 contact-section__guide-heading">Routing guidance</h2>
+          <h2 className="type-h3 contact-section__guide-heading">What to include</h2>
           <p className="type-small contact-section__guide-intro">
-            Selecting the right category ensures your note reaches the relevant engineering or
-            editorial review queue once public submission is enabled.
+            Include the relevant category in your email subject and a short description of your
+            enquiry.
           </p>
 
           <dl className="contact-guide-list">
@@ -55,16 +57,16 @@ export function Contact() {
           </dl>
 
           <div className="contact-guide-note">
-            <h3 className="contact-guide-note__title">Pre-release privacy boundary</h3>
+            <h3 className="contact-guide-note__title">What to leave out</h3>
             <p className="type-small contact-guide-note__text">
               Please do not include proprietary specifications, unreleased datasets, or sensitive
               personal records in web enquiry submissions. Read our{' '}
               <a href="/privacy" className="contact-guide-note__link">
-                Privacy Notice
+                Privacy Policy
               </a>{' '}
               and{' '}
               <a href="/security" className="contact-guide-note__link">
-                Security Posture
+                Website Security
               </a>{' '}
               for details.
             </p>

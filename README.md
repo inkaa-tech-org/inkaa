@@ -12,7 +12,7 @@ Use the pinned pnpm version in package.json. Install dependencies with `pnpm ins
 - `src/pages/catalog.tsx` registers the 27 public routes and custom error page. The static renderer in `src/render.tsx` adds metadata, navigation, structured data and the footer. New routes must also be added to the build audit and route tests.
 - `src/lib/collections.ts` reads trusted local MDX for domains, technology and applications. YAML front matter passes through Zod before server-side rendering. Keep all drafts and future sections outside the published registry.
 - `src/pages/Home.tsx` composes seven sections. The five original panoramas, interactive particle globe, SVG illustrations, interactive SVG mascot and WebGL star field use the local INKAA marks and the midnight and ivory palette. Only Our Story displays the Telugu name.
-- `src/scripts/client.ts` loads navigation and motion enhancements. Only the contact page loads React in the browser to hydrate its form. Leave the endpoint unset for local review.
+- `src/scripts/client.ts` loads navigation and motion enhancements. Contact opens email drafts by default. Only a configured enquiry endpoint loads React in the browser to hydrate the form. Leave the endpoint unset for local review.
 - The production site URL, enquiry endpoint and optional Turnstile public key are configured through the three PUBLIC_ settings in DEPLOYMENT.md. Never put private values in those settings.
 
 ## Verify

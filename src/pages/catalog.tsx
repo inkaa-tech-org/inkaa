@@ -1,11 +1,17 @@
+import { Folio } from '../components/Folio';
+import { Chapter, Lost } from '../components/Chapter';
+import { FieldStory } from '../components/FieldStories';
 import { Landscape } from '../components/Cinema';
+import { Crossing } from '../components/Defence';
 import { descriptions } from '../lib/descriptions';
 import type { ReactNode } from 'react';
 import { SITE_CONFIG, type OgCardKey } from '../lib/site';
 import { domains, technology, applications } from '../lib/collections';
+import { MailHeader } from '../components/Mail';
+import { Simulation } from '../components/Simulation';
 import { Contact } from './Contact';
 import { legal } from './Legal';
-import { Home, Applications, Technology, DomainSequence } from './Home';
+import { Home, Applications, Technology } from './Home';
 import { Link, Plate } from '../components/Art';
 
 interface Page {
@@ -29,26 +35,13 @@ function add(
   lead: string,
   content: ReactNode,
   category: OgCardKey = 'default',
-  art?: string,
+
   description = lead,
   title = name + ' — INKAA'
 ) {
   if (pages[path]) throw new Error('Duplicate page ' + path);
   const parent = '/' + path.split('/')[1];
   const group = pages[parent];
-  const scene =
-    domains.find((d) => d.path === path)?.slug ??
-    (
-      {
-        '/domains': 'land',
-        '/company': 'land',
-        '/company/our-story': 'space',
-        '/applications': 'sky',
-        '/research': 'water',
-        '/technology': 'underground',
-        '/insights': 'sky',
-      } as Record<string, string>
-    )[path];
   pages[path] = {
     name,
     title,
@@ -56,37 +49,27 @@ function add(
     category,
     body: (
       <>
-        <section
-          className={'page-head band' + (scene ? ' panoramic' : '')}
-          data-surface="dark"
-          data-header-surface="dark"
-        >
-          {scene && <Landscape kind={scene} priority />}
-          <div className={'wrap ' + (art && !scene ? 'two' : '')}>
-            <div>
-              {path === '/404' ? (
-                <div className="label">Error 404</div>
-              ) : (
-                <nav aria-label="Breadcrumb" className="label">
-                  <a href="/">INKAA</a>
-                  {group && (
-                    <>
-                      {' '}
-                      / <a href={parent}>{group.name}</a>
-                    </>
-                  )}{' '}
-                  / {name}
-                </nav>
-              )}
-              <h1>{name}</h1>
-              <p className="lead">{lead}</p>
+        {path === '/404' ? (
+          <Lost />
+        ) : (
+          <>
+            {path === '/contact' ? (
+              <MailHeader />
+            ) : (
+              <Chapter path={path} name={name} lead={lead} group={group?.name} />
+            )}
+            <div id="chapter-content" data-surface="light" data-header-surface="light">
+              {content}
+              {[
+                '/technology',
+                '/company',
+                '/applications',
+                '/company/our-story',
+                '/company/principles',
+              ].includes(path) && <Folio path={path} />}
             </div>
-            {art && !scene && <Plate kind={art} />}
-          </div>
-        </section>
-        <div data-surface="light" data-header-surface="light">
-          {content}
-        </div>
+          </>
+        )}
       </>
     ),
   };
@@ -119,9 +102,18 @@ add(
   '/domains',
   'Domains',
   'Land is our first engineering focus. Four other environments shape the questions we ask about the future.',
-  <div className="wrap band">
+  <div className="atlas" data-surface="dark" data-header-surface="dark">
     <h2 className="sr-only">Explore environments</h2>
-    <DomainSequence />
+    {domains.map((d) => (
+      <a key={d.slug} href={d.path}>
+        <Landscape kind={d.slug} loading="eager" />
+        <span className="label">
+          {d.indexCode} / {d.status === 'active' ? 'Active focus' : 'Long-term research'}
+        </span>
+        <span>{d.title}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ))}
   </div>,
   'domains'
 );
@@ -129,7 +121,7 @@ add(
   '/technology',
   'Technology',
   'A robot needs to sense its surroundings, choose a safe action and carry it out. We study those steps together.',
-  <div className="wrap band">
+  <div className="wrap band disciplines">
     <h2 className="sr-only">Engineering disciplines</h2>
     <Technology />
     <Link href="/research">Research approach</Link>
@@ -139,10 +131,10 @@ add(
 add(
   '/applications',
   'Applications',
-  'These are the problems guiding our research. Each is an area of investigation at this early stage.',
-  <div className="wrap band">
+  'Defence and security are our first priority. We’re studying how robots can take on more of the risk in dangerous places.',
+  <div className="wrap band priorities">
     <h2 className="sr-only">Research areas</h2>
-    <Applications />
+    <Applications featured />
     <Link href="/contact">Get in touch</Link>
   </div>,
   'applications'
@@ -150,7 +142,7 @@ add(
 for (const item of [...domains, ...technology, ...applications]) {
   const category =
     'indexCode' in item ? 'domains' : 'focusArea' in item ? 'technology' : 'applications';
-  const sections =
+  const sections: [ReactNode, ReactNode][] =
     'indexCode' in item
       ? [
           ['The human challenge', item.humanChallenge],
@@ -184,27 +176,26 @@ for (const item of [...domains, ...technology, ...applications]) {
     item.path,
     item.title,
     item.summary,
-    <article className="wrap band split reading">
-      <aside className="label">
-        {'status' in item
-          ? item.status === 'active'
-            ? 'Active focus'
-            : 'Long-term research'
-          : category}
-      </aside>
-      <div>
+    item.slug === 'defence-and-security' ? (
+      <Crossing />
+    ) : (
+      <FieldStory
+        path={item.path}
+        sections={sections}
+        next={next}
+        label={
+          'status' in item
+            ? item.status === 'active'
+              ? 'Active focus'
+              : 'Long-term research'
+            : category
+        }
+      >
         <item.Body />
-        {sections.map(([heading, content]) => (
-          <section key={String(heading)} data-reveal="up">
-            <h2>{heading}</h2>
-            {typeof content === 'string' ? <p>{content}</p> : content}
-          </section>
-        ))}
-        <Link href={next.path}>Next / {next.title}</Link>
-      </div>
-    </article>,
+      </FieldStory>
+    ),
     category,
-    category === 'domains' ? item.slug : category === 'technology' ? 'systems' : 'research',
+
     item.seoDescription,
     item.seoTitle + ' — INKAA'
   );
@@ -212,9 +203,12 @@ for (const item of [...domains, ...technology, ...applications]) {
 add(
   '/company',
   'Company',
-  'INKAA is an early-stage engineering organisation developing robotics, autonomy and intelligent systems.',
-  <div className="wrap band split">
-    <div className="label">Our mission</div>
+  `${SITE_CONFIG.legalName} develops robotics and autonomous systems. Our early research focuses on defence and security, starting on land.`,
+  <div className="wrap band split mission">
+    <div>
+      <div className="label">Our mission</div>
+      <img src="/brand/inkaa-icon-midnight.svg" width="320" height="320" alt="" />
+    </div>
     <div>
       <h2>
         Keep people <em>in control.</em>
@@ -229,8 +223,7 @@ add(
       </div>
     </div>
   </div>,
-  'company',
-  'land'
+  'company'
 );
 add(
   '/company/our-story',
@@ -307,37 +300,55 @@ add(
     href="/research"
     link="Our research"
   />,
-  'company',
-  'systems'
+  'company'
 );
 add(
   '/research',
   'Research',
   'We use simulation to find the conditions under which an idea fails before taking it into a physical trial.',
-  <Essays
-    entries={[
-      [
-        'Repeat the journey',
-        'Start with a recorded scenario. Keep the route fixed and change one condition, such as traction, light or an interrupted signal.',
-      ],
-      [
-        'Understand the failure',
-        'Compare what the machine sensed with what happened. Trace a wrong turn back through the decisions and observations that led to it.',
-      ],
-      [
-        'Check the limits',
-        'Repeat the original scenario and test unfamiliar variations. Physical trials still need separate evidence and human oversight.',
-      ],
-    ]}
-  />,
-  'research',
+  <>
+    <section className="research-lab" data-surface="dark" data-header-surface="dark">
+      <div className="wrap two lab">
+        <div>
+          <div className="label">Terrain study</div>
+          <h2>
+            Read the <em>terrain.</em>
+          </h2>
+          <p className="lead">
+            Follow the dotted route from the valley to the summit. Rotate the model to see where a
+            ridge hides the next part of the path.
+          </p>
+        </div>
+        <div className="lab-scene">
+          <Simulation />
+        </div>
+      </div>
+    </section>
+    <Folio path="/research" />
+    <Essays
+      entries={[
+        [
+          'Repeat the journey',
+          'Start with a recorded scenario. Keep the route fixed and change one condition, such as traction, light or an interrupted signal.',
+        ],
+        [
+          'Understand the failure',
+          'Compare what the machine sensed with what happened. Trace a wrong turn back through the decisions and observations that led to it.',
+        ],
+        [
+          'Check the limits',
+          'Repeat the original scenario and test unfamiliar variations. Physical trials still need separate evidence and human oversight.',
+        ],
+      ]}
+    />
+  </>,
   'research'
 );
 add(
   '/insights',
   'Insights',
   'Research notes and engineering perspectives from INKAA.',
-  <div className="wrap band">
+  <div className="wrap band notebook">
     <h2>
       Our first notes are <em>in review.</em>
     </h2>
@@ -353,13 +364,4 @@ add(
   'contact'
 );
 for (const [slug, page] of Object.entries(legal)) add('/' + slug, page.title, page.lead, page.body);
-add(
-  '/404',
-  'Page not found',
-  'The page you’re looking for is unavailable.',
-  <div className="wrap band">
-    <Link href="/" solid>
-      Return home
-    </Link>
-  </div>
-);
+add('/404', 'Page not found', 'The page you’re looking for is unavailable.', null);

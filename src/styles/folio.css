@@ -1,0 +1,443 @@
+/* A photographic spread has its own paper colour. Typography always starts
+   readable. The stagger changes the baseline, never the visibility of words. */
+.folio {
+  --paper: var(--inkaa-midnight);
+  --type: var(--inkaa-ivory);
+  --inset: max(6vw, (100vw - 103rem)/2);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  min-height: clamp(36rem, 87svh, 76rem);
+  background: var(--paper);
+  color: var(--type);
+  padding: clamp(5.6rem, 10vw, 13rem) var(--inset);
+}
+.folio[data-surface='light'] {
+  --paper: var(--inkaa-ivory);
+  --type: var(--inkaa-midnight);
+}
+.folio-print,
+.folio-print::after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.folio-print {
+  z-index: -1;
+  isolation: isolate;
+}
+.folio-print::after {
+  content: '';
+  background:
+    linear-gradient(90deg, #101d2ccb, transparent 91%),
+    linear-gradient(0deg, var(--paper), transparent 32% 70%, var(--paper));
+}
+.folio-print .landscape {
+  height: 116%;
+  top: -8%;
+  scale: 1.02;
+}
+.folio-print img {
+  object-fit: cover;
+}
+.folio-type {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  min-width: 0;
+}
+.folio-label {
+  font: 500 clamp(0.72rem, 1vw, 0.86rem)/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.105em;
+  margin-bottom: clamp(1.9rem, 3.8vw, 5.6rem);
+  display: flex;
+  align-items: center;
+  gap: 0.81rem;
+}
+.folio-label::before {
+  content: '';
+  display: block;
+  width: 1.22em;
+  height: 1.22em;
+  background: currentColor;
+  mask: url(/brand/inkaa-icon-ivory.svg) center/contain no-repeat;
+}
+.folio .folio-title,
+main #domains .domain-statement {
+  font: 510 clamp(3.5rem, 9vw, 11.4rem)/0.98 var(--font-sans);
+  letter-spacing: -0.068em;
+  text-transform: none;
+  word-spacing: 0;
+  margin: 0;
+  max-width: none;
+  text-wrap: balance;
+}
+.folio-title span,
+.domain-statement span {
+  display: block;
+}
+.folio .folio-title em,
+main #domains .domain-statement em {
+  font: italic 360 1.14em/0.98 var(--font-serif);
+  letter-spacing: -0.055em;
+  display: block;
+  margin-top: 0.08em;
+}
+.folio .folio-type p {
+  max-width: min(32ch, 44vw);
+  font: 430 clamp(1.05rem, 1.35vw, 1.6rem)/1.48 var(--font-sans);
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+  margin: clamp(1.6rem, 2.65vw, 3rem) 0 0;
+}
+main #domains .domain-statement {
+  margin: clamp(4rem, 10svh, 10rem) auto clamp(6rem, 15svh, 14rem);
+  font-size: min(11vw, 13rem);
+}
+main #domains .domain-statement em {
+  text-align: right;
+  font-size: 1.06em;
+}
+.folio:is(.folio-lift, .folio-fork, .folio-beacon, .folio-balance) .folio-type {
+  text-align: right;
+}
+.folio:is(.folio-lift, .folio-fork, .folio-beacon, .folio-balance) :is(.folio-label, p) {
+  margin-left: auto;
+  justify-content: end;
+}
+.folio:is(.folio-ridge, .folio-horizon, .folio-balance, .folio-echo, .folio-proof, .folio-dawn)
+  .folio-type {
+  text-align: center;
+}
+.folio:is(.folio-ridge, .folio-horizon, .folio-balance, .folio-echo, .folio-proof, .folio-dawn)
+  .folio-label {
+  justify-content: center;
+}
+.folio:is(.folio-ridge, .folio-horizon, .folio-balance, .folio-echo, .folio-proof, .folio-dawn)
+  .folio-type
+  p {
+  margin-inline: auto;
+}
+.folio-ridge,
+.folio-proof {
+  align-items: start;
+  padding-block: 8vw clamp(17rem, 41svh, 36rem);
+}
+.folio-ridge .folio-print,
+.folio-proof .folio-print {
+  top: 45%;
+  mask-image: linear-gradient(transparent, #101d2c 50% 81%, transparent);
+}
+.folio-ridge .folio-print::after,
+.folio-proof .folio-print::after {
+  background: linear-gradient(0deg, transparent, var(--paper) 92%);
+}
+.folio-ridge .landscape img {
+  object-position: center 31%;
+}
+.folio-proof .folio-print {
+  inset: 4% 5%;
+  mask-image: linear-gradient(90deg, #101d2c, transparent 38% 62%, #101d2c);
+  opacity: 0.7;
+}
+.folio-proof {
+  padding-block: 9vw;
+  align-items: center;
+}
+.folio-lift .folio-print,
+.folio-iris .folio-print,
+.folio-drum .folio-print,
+.folio-arch .folio-print,
+.folio-beacon .folio-print {
+  inset: 10% auto 10% var(--inset);
+  width: 39%;
+  border-radius: 50% 50% 2% 2% / 38% 38% 1% 1%;
+}
+.folio:is(.folio-lift, .folio-iris, .folio-drum, .folio-arch, .folio-terrace, .folio-fork)
+  .folio-print::after {
+  background: linear-gradient(0deg, var(--paper), transparent 35% 73%, #101d2c33);
+}
+.folio-lift .folio-print {
+  border-radius: 52% 52% 0 0 / 44% 44% 0 0;
+  mask-image: linear-gradient(#101d2c 62%, transparent);
+}
+.folio-depth .folio-print {
+  inset: -6% 0;
+  transform: scaleY(-1);
+}
+.folio-depth .folio-print::after {
+  background:
+    linear-gradient(90deg, #101d2cd9, transparent),
+    linear-gradient(var(--paper) 6%, transparent 70%, var(--paper) 97%);
+}
+.folio-depth .folio-type {
+  margin-left: 4%;
+}
+.folio-eclipse .folio-print,
+.folio-drum .folio-print,
+.folio-iris .folio-print,
+.folio-beacon .folio-print {
+  inset: auto -15% auto auto;
+  width: 63vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    -0.35vw -0.2vw 1.5vw #f4f2ec33,
+    -1vw -0.3vw 6vw #f4f2ec14;
+}
+.folio-eclipse .folio-print::after {
+  border-radius: 50%;
+  box-shadow: inset 0.3vw 0.2vw 0.7vw #f4f2ec9f;
+  background:
+    radial-gradient(circle at 0 5%, #f4f2ec4a, transparent 32%),
+    linear-gradient(100deg, #101d2c00, #101d2c 67%);
+}
+.folio-eclipse .folio-title em {
+  font-size: 1.65em;
+}
+.folio-rift .folio-print {
+  inset: 0 0 0 41%;
+  clip-path: polygon(27% 0, 100% 0, 100% 100%, 0 100%, 18% 52%, 12% 39%);
+}
+.folio-rift .folio-print::after {
+  background:
+    linear-gradient(90deg, #101d2c8c, transparent),
+    linear-gradient(0deg, #101d2c, transparent 35% 80%, #101d2c);
+}
+.folio-fork .folio-print,
+.folio-terrace .folio-print {
+  inset: 11% 54% 11% var(--inset);
+  clip-path: polygon(
+    0 0,
+    30% 0,
+    30% 100%,
+    35% 100%,
+    35% 14%,
+    65% 14%,
+    65% 100%,
+    70% 100%,
+    70% 28%,
+    100% 28%,
+    100% 100%,
+    0 100%
+  );
+}
+.folio-terrace .folio-print {
+  inset: 8% var(--inset) 8% 54%;
+}
+.folio-drum .folio-print {
+  right: -10%;
+  width: 52vw;
+  box-shadow: none;
+}
+.folio-iris .folio-print {
+  right: 7%;
+  width: 34vw;
+  box-shadow:
+    0 0 0 1.3vw var(--paper),
+    0 0 0 1.38vw #101d2c50;
+}
+.folio-iris .folio-title {
+  font-size: min(10vw, 12rem);
+}
+.folio-iris .folio-print::after {
+  background: radial-gradient(transparent 41%, #101d2c 100%);
+}
+.folio-echo .folio-print {
+  inset: 12% 0;
+  mask-image: linear-gradient(90deg, transparent, #101d2c 40% 60%, transparent);
+}
+.folio-echo .folio-print::after {
+  background: linear-gradient(var(--paper), #101d2ca8 35% 65%, var(--paper));
+}
+.folio-fold .folio-print {
+  inset: 5% 3% 5% 47%;
+  clip-path: polygon(25% 0, 100% 0, 75% 100%, 0 100%);
+}
+.folio-dawn {
+  align-items: end;
+  padding-top: 33svh;
+}
+.folio-dawn .folio-print::after,
+.folio-horizon .folio-print::after {
+  background:
+    linear-gradient(0deg, #101d2c 4%, #101d2cbd 45%, transparent 74%, #101d2c),
+    radial-gradient(ellipse 43% 15% at 58% 28%, #f4f2ec7d, transparent);
+}
+.folio-arch .folio-print {
+  inset: 10% var(--inset) 4% auto;
+  width: 35%;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+}
+.folio-beacon .folio-print {
+  inset: auto auto auto -17%;
+  width: 61vw;
+}
+.folio-beacon .folio-print::after {
+  background: linear-gradient(90deg, transparent 26%, #101d2c 98%);
+}
+.folio-horizon .folio-print {
+  opacity: 0.78;
+}
+.folio-balance .folio-print {
+  inset: 5% 0 40%;
+  scale: 1 -1;
+}
+.folio-balance .folio-print::after {
+  background: linear-gradient(var(--paper), transparent 40%, var(--paper));
+}
+.folio-balance {
+  padding-top: 31svh;
+}
+.folio-flare .folio-print {
+  inset: 0 0 0 38%;
+  display: grid;
+  place-items: center;
+}
+.folio-print .folio-flare {
+  width: clamp(8rem, 20vw, 26rem);
+  aspect-ratio: 1;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio.seen .folio-title span,
+  .domain-statement.seen span {
+    animation: folio-in 1.08s var(--sweep) backwards;
+  }
+  .folio.seen .folio-title em,
+  .domain-statement.seen em {
+    animation: folio-in 1.38s 0.1s var(--sweep) backwards;
+  }
+  .folio.seen .folio-label {
+    animation: folio-signature 1s var(--sweep) backwards;
+  }
+}
+@keyframes folio-in {
+  from {
+    translate: 0 0.34em;
+  }
+}
+@keyframes folio-signature {
+  from {
+    translate: -0.7rem 0;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .folio {
+    min-height: clamp(38rem, 83svh, 63rem);
+    --inset: 6vw;
+    padding-block: 5rem;
+    align-items: center;
+  }
+  .folio .folio-title,
+  main #domains .domain-statement {
+    font-size: 11.5vw;
+  }
+  .folio .folio-type p {
+    font-size: clamp(1rem, 3.8vw, 1.28rem);
+    max-width: min(29ch, 84vw);
+  }
+  .folio-label {
+    font-size: 0.69rem;
+    margin-bottom: 1.65rem;
+  }
+  .folio:is(
+    .folio-lift,
+    .folio-arch,
+    .folio-fork,
+    .folio-beacon,
+    .folio-iris,
+    .folio-drum,
+    .folio-terrace,
+    .folio-flare,
+    .folio-fold,
+    .folio-eclipse,
+    .folio-ridge
+  ) {
+    align-items: end;
+    padding-top: 42svh;
+    padding-bottom: 4rem;
+  }
+  .folio:is(
+      .folio-lift,
+      .folio-arch,
+      .folio-fork,
+      .folio-beacon,
+      .folio-iris,
+      .folio-drum,
+      .folio-terrace,
+      .folio-flare,
+      .folio-fold,
+      .folio-eclipse,
+      .folio-ridge
+    )
+    .folio-print {
+    inset: 6% 12% auto;
+    width: 76%;
+    height: 36svh;
+  }
+  .folio:is(.folio-beacon, .folio-iris, .folio-drum, .folio-eclipse) .folio-print {
+    width: min(64vw, 35svh);
+    height: auto;
+    aspect-ratio: 1;
+    inset: 5% auto auto 50%;
+    translate: -50% 0;
+  }
+  .folio-ridge .folio-print {
+    mask-image: linear-gradient(transparent, #101d2c 25% 68%, transparent);
+  }
+  .folio-ridge .folio-print::after {
+    background: none;
+  }
+  .folio-flare .folio-print {
+    justify-items: center;
+  }
+  .folio-proof .folio-print {
+    opacity: 0.28;
+  }
+  .folio-dawn,
+  .folio-balance,
+  .folio-horizon {
+    padding-top: 39svh;
+  }
+  .folio-rift .folio-print {
+    left: 19%;
+    opacity: 0.7;
+  }
+  .folio-eclipse .folio-title em {
+    font-size: 1.3em;
+  }
+  .folio-depth .folio-type {
+    margin-left: 0;
+  }
+  .folio:is(.folio-lift, .folio-fork, .folio-beacon) .folio-type {
+    text-align: left;
+  }
+  .folio:is(.folio-lift, .folio-fork, .folio-beacon) .folio-type :is(p, .folio-label) {
+    margin-left: 0;
+    justify-content: start;
+  }
+}
+.folio-depth .folio-print > .air {
+  transform: scaleY(-1);
+}
+.folio-proof .folio-print {
+  inset: 0;
+  mask-image: linear-gradient(90deg, #101d2c, transparent 38% 62%, #101d2c);
+}
+.folio-arch .folio-print {
+  mask-image: linear-gradient(#101d2c 54%, transparent);
+}
+.folio-proof .folio-print::after {
+  background: linear-gradient(var(--paper), transparent 40% 62%, var(--paper));
+}
+@media (min-width: 761px) {
+  .folio-fork .folio-title,
+  .folio-terrace .folio-title {
+    font-size: min(8.1vw, 10.3rem);
+  }
+}

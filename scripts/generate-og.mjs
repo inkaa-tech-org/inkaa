@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 import { Resvg } from '@resvg/resvg-js';
-import { stripPngMetadata } from './prepare-assets.mjs';
+import sharp from 'sharp';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -25,56 +25,112 @@ const FLARE_ICON_PATH =
 
 const OG_CARDS = [
   {
-    file: 'default.png',
+    file: 'autonomy.webp',
+    surface: 'dark',
+    title: 'Autonomy',
+    subtitle: 'When should a robot stop?',
+    indexCode: '02 / TECHNOLOGY',
+  },
+  {
+    file: 'robotics.webp',
+    surface: 'dark',
+    title: 'Robotics',
+    subtitle: 'Where rubber meets rock.',
+    indexCode: '02 / TECHNOLOGY',
+  },
+  {
+    file: 'intelligence.webp',
+    surface: 'dark',
+    title: 'Intelligence',
+    subtitle: 'Recognising the limits of a machine’s view.',
+    indexCode: '02 / TECHNOLOGY',
+  },
+  {
+    file: 'simulation.webp',
+    surface: 'dark',
+    title: 'Simulation',
+    subtitle: 'Same path. Different conditions.',
+    indexCode: '02 / TECHNOLOGY',
+  },
+  {
+    file: 'defence-and-security.webp',
+    surface: 'dark',
+    title: 'Defence and Security',
+    subtitle: 'Who takes the first step?',
+    indexCode: '04 / APPLICATIONS',
+  },
+  {
+    file: 'industrial-logistics.webp',
+    surface: 'dark',
+    title: 'Industrial Logistics',
+    subtitle: 'Beyond the factory floor.',
+    indexCode: '04 / APPLICATIONS',
+  },
+  {
+    file: 'infrastructure.webp',
+    surface: 'dark',
+    title: 'Infrastructure',
+    subtitle: 'Under the span.',
+    indexCode: '04 / APPLICATIONS',
+  },
+  {
+    file: 'emergency-response.webp',
+    surface: 'dark',
+    title: 'Emergency Response',
+    subtitle: 'The first minutes after a storm.',
+    indexCode: '04 / APPLICATIONS',
+  },
+  {
+    file: 'default.webp',
     surface: 'dark',
     title: 'Beyond the horizon.',
     subtitle: 'Robotics, autonomy, and intelligent systems, beginning on land.',
     indexCode: '00 / INKAA',
   },
   {
-    file: 'domains.png',
+    file: 'domains.webp',
     surface: 'dark',
     title: 'Five domains. One intelligence.',
     subtitle: 'Land, Sky, Water, Space, and Underground—starting with land.',
     indexCode: '01 / DOMAINS',
   },
   {
-    file: 'technology.png',
+    file: 'technology.webp',
     surface: 'dark',
-    title: 'Unified Systems Architecture',
-    subtitle: 'Autonomy, Robotics, Intelligence, and Simulation engineered together.',
+    title: 'Technology',
+    subtitle: 'Four disciplines. One movement.',
     indexCode: '02 / TECHNOLOGY',
   },
   {
-    file: 'research.png',
+    file: 'research.webp',
     surface: 'light',
     title: 'Research & Rigour',
     subtitle: 'Simulation-first verification before physical deployment.',
     indexCode: '03 / RESEARCH',
   },
   {
-    file: 'applications.png',
-    surface: 'light',
-    title: 'Public Purpose & Context',
-    subtitle: 'Industrial logistics, infrastructure, emergency response, and defence.',
+    file: 'applications.webp',
+    surface: 'dark',
+    title: 'Applications',
+    subtitle: 'Defence and security come first.',
     indexCode: '04 / APPLICATIONS',
   },
   {
-    file: 'company.png',
+    file: 'company.webp',
     surface: 'light',
     title: 'Looking Beyond Limits',
     subtitle: 'An early-stage deep-technology organisation built for long-horizon work.',
     indexCode: '05 / COMPANY',
   },
   {
-    file: 'insights.png',
+    file: 'insights.webp',
     surface: 'light',
     title: 'Editorial & Research Notes',
     subtitle: 'Technical perspectives published only after verification and review.',
     indexCode: '06 / INSIGHTS',
   },
   {
-    file: 'contact.png',
+    file: 'contact.webp',
     surface: 'light',
     title: 'Start a Conversation',
     subtitle: 'General, partnership, media, and engineering enquiries.',
@@ -188,11 +244,19 @@ export async function generateOgImages() {
           defaultFontFamily: 'Instrument Sans',
         },
       });
-      const rawPng = resvg.render().asPng();
-      const strippedPng = stripPngMetadata(Buffer.from(rawPng));
+      const canvas = sharp(resvg.render().asPng());
+      if (/^(02|04) /.test(card.indexCode)) {
+        const panel = await sharp(path.join(OG_DIR, '../scenes', card.file))
+          .resize(488, 360, { position: 'right' })
+          .png()
+          .toBuffer();
+        canvas.composite([{ input: panel, left: 712, top: 169 }]);
+      }
+      const image = await canvas.webp({ quality: 94, smartSubsample: true }).toBuffer();
       const destPath = path.join(OG_DIR, card.file);
-      await fs.writeFile(destPath, strippedPng);
-      results.push([`/og/${card.file}`, strippedPng.length]);
+      await fs.rm(destPath.replace(/\.webp$/, '.png'), { force: true });
+      await fs.writeFile(destPath, image);
+      results.push([`/og/${card.file}`, image.length]);
     }
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });

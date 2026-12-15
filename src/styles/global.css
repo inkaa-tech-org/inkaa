@@ -9,6 +9,21 @@
 @import './cinema.css';
 @import './flight.css';
 @import './orbit.css';
+@import './expedition.css';
+@import './mail.css';
+@import './journey.css';
+@import './terrain.css';
+@import './chapters.css';
+@import './pass.css';
+@import './lost.css';
+@import './scenery.css';
+@import './stories.css';
+@import './mobile.css';
+@import './policies.css';
+@import './gallery.css';
+@import './folio.css';
+@import './details.css';
+@import './images.css';
 
 @theme {
   --color-*: initial;

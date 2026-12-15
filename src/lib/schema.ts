@@ -15,6 +15,8 @@ export function organizationSchema(siteUrl?: URL): JsonLdNode {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: SITE_CONFIG.name,
+    legalName: SITE_CONFIG.legalName,
+    email: SITE_CONFIG.email,
     url: `${origin}/`,
     description: SITE_CONFIG.summary,
     logo: {

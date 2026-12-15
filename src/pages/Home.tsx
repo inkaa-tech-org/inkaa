@@ -9,12 +9,30 @@ const domainNotes = [
   'Onboard decisions when a signal from Earth takes too long.',
   'Finding a way through enclosed spaces without GPS.',
 ];
-const appNotes = [
-  'Moving material on uneven ground.',
-  'Inspecting hard-to-reach structures.',
-  'Helping responders assess hazardous sites.',
-  'Improving awareness while limiting human exposure.',
-];
+// Keep each illustration and caption with its application when priorities change.
+const appDetails: Record<string, { note: string; path: string; transform: (n: number) => string }> =
+  {
+    'defence-and-security': {
+      note: 'Helping people assess danger from a safer distance.',
+      path: 'M40 40V6L57 23Z',
+      transform: (n) => 'rotate(' + n * 60 + ' 40 40)',
+    },
+    'industrial-logistics': {
+      note: 'Moving material on uneven ground.',
+      path: 'M8 23 40 7 72 23 40 39Z',
+      transform: (n) => 'translate(0 ' + n * 6 + ')',
+    },
+    infrastructure: {
+      note: 'Inspecting hard-to-reach structures.',
+      path: 'M8 68V28l27-16v56',
+      transform: (n) => 'translate(' + n * 7 + ' 0)',
+    },
+    'emergency-response': {
+      note: 'Helping responders assess hazardous sites.',
+      path: 'M40 5Q11 40 40 75Q69 40 40 5',
+      transform: (n) => 'rotate(' + n * 30 + ' 40 40)',
+    },
+  };
 const techNotes = [
   'Decide how to move.',
   'Turn decisions into motion.',
@@ -48,42 +66,31 @@ export function DomainSequence() {
     </div>
   );
 }
-export function Applications() {
+export function Applications({ featured = false }: { featured?: boolean }) {
   return (
     <div className="use-cases">
-      {applications.map((a, i) => (
+      {applications.map((a) => (
         <a key={a.slug} href={a.path}>
-          <svg
-            className="symbol"
-            viewBox="0 0 80 80"
-            fill="none"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            {[0, 1, 2, 3, 4, 5].map((n) => (
-              <path
-                key={n}
-                transform={
-                  [
-                    'translate(0 ' + n * 6 + ')',
-                    'translate(' + n * 7 + ' 0)',
-                    'rotate(' + n * 30 + ' 40 40)',
-                    'rotate(' + n * 60 + ' 40 40)',
-                  ][i]
-                }
-                d={
-                  [
-                    'M8 23 40 7 72 23 40 39Z',
-                    'M8 68V28l27-16v56',
-                    'M40 5Q11 40 40 75Q69 40 40 5',
-                    'M40 40V6L57 23Z',
-                  ][i]
-                }
-              />
-            ))}
-          </svg>
+          <div className="application-art" aria-hidden="true">
+            <Landscape kind={a.slug} compact={!featured || a.slug !== 'defence-and-security'} />
+            <svg
+              className="symbol"
+              viewBox="0 0 80 80"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              {[0, 1, 2, 3, 4, 5].map((n) => (
+                <path
+                  key={n}
+                  transform={appDetails[a.slug].transform(n)}
+                  d={appDetails[a.slug].path}
+                />
+              ))}
+            </svg>
+          </div>
           <h3>{a.title}</h3>
-          <p>{appNotes[i]}</p>
+          <p>{appDetails[a.slug].note}</p>
           <Arrow />
         </a>
       ))}
@@ -97,7 +104,9 @@ export function Technology() {
       <div>
         {technology.map((t, i) => (
           <a href={t.path} key={t.slug}>
-            <span className="label">0{i + 1}</span>
+            <div className="technology-art" aria-hidden="true">
+              <Landscape kind={t.slug} compact />
+            </div>
             <div>
               <h3>{t.title}</h3>
               <p>{techNotes[i]}</p>
@@ -134,8 +143,8 @@ export function Home() {
       <section className="band" id="domains" data-surface="dark" data-header-surface="dark">
         <div className="wrap">
           <div className="label">02 / Domains</div>
-          <h2 data-reveal="up">
-            Five domains. <em>One intelligence.</em>
+          <h2 className="domain-statement">
+            <span>Five domains.</span> <em>One intelligence.</em>
           </h2>
           <DomainSequence />
         </div>

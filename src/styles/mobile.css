@@ -1,0 +1,387 @@
+.mobile-drawer {
+  height: 100dvh;
+  background: var(--surface-bg);
+}
+.mobile-drawer__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-bg);
+  padding-top: env(safe-area-inset-top);
+}
+.mobile-drawer__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.25rem;
+  align-items: center;
+  padding-block: 0.4rem;
+}
+.mobile-drawer__primary-link {
+  font: 500 clamp(1.6rem, 6.8vw, 2.4rem)/1.12 var(--font-sans);
+  letter-spacing: -0.045em;
+  text-transform: none;
+  min-height: 3.25rem;
+}
+.mobile-drawer__group .group-control {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  scroll-margin-block: var(--header-height) 1rem;
+}
+.group-control svg {
+  transition: transform 0.28s var(--sweep);
+}
+.group-control[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.group-control[aria-expanded='true'] path:last-child {
+  display: none;
+}
+.mobile-drawer__sublist {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0 0 0.75rem 0.25rem;
+}
+.mobile-drawer__sublist[hidden] {
+  display: none;
+}
+.mobile-drawer__sublink {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1.06rem;
+  gap: 0.9rem;
+}
+.mobile-drawer__index {
+  font: 500 0.73rem var(--font-mono);
+}
+.mobile-drawer__cta {
+  min-height: 54px;
+  background: var(--surface-fg);
+  color: var(--surface-bg);
+  font-weight: 550;
+}
+.mobile-drawer__body {
+  padding-top: 1rem;
+}
+@media (max-width: 1023px) {
+  :root {
+    --top-inset: env(safe-area-inset-top, 0px);
+    --header-height: calc(4.3rem + var(--top-inset));
+  }
+  .site-header__inner {
+    padding-top: var(--top-inset);
+  }
+  .inkaa-container,
+  .wrap {
+    padding-left: max(var(--gutter-inline), env(safe-area-inset-left));
+    padding-right: max(var(--gutter-inline), env(safe-area-inset-right));
+  }
+  .site-header__mobile-toggle,
+  .mobile-drawer__close {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  .site-header__mobile-toggle svg {
+    width: 25px;
+    height: 25px;
+  }
+  .footer-bottom {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .footer-bottom a,
+  .signature-email,
+  .footer-main nav a,
+  .terrain-controls button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .terrain-controls button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .footer-bottom a {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+  .terrain-controls output {
+    min-width: 7.6em;
+  }
+  .chapter-grid nav.label a {
+    padding-block: 0.75rem;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pass-text nav a {
+    min-height: 48px;
+  }
+  .pass-text .lead {
+    font-size: clamp(1.04rem, 2.08svh, 1.25rem);
+  }
+  .chapter-base a,
+  .cue {
+    min-height: 48px;
+  }
+  .chapter .chapter-base {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
+  .chapter-base .cue {
+    touch-action: manipulation;
+  }
+  .opening-stage .briefing a {
+    min-height: 44px;
+  }
+  .reel {
+    padding-bottom: max(1.5svh, env(safe-area-inset-bottom));
+  }
+  .companion.travelling {
+    touch-action: pan-y pinch-zoom;
+  }
+  .home .companion.travelling[data-flight] {
+    touch-action: manipulation;
+  }
+  .field-depths > div:last-child {
+    min-width: 0;
+  }
+  .field-index a {
+    min-height: 48px;
+  }
+  .field-topic h2:not([class]) {
+    word-break: normal;
+  }
+  .pass-text nav {
+    max-width: 100%;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .page-head.chapter .chapter-grid {
+    margin-block: 0;
+    grid-template-rows: auto auto minmax(10rem, 1fr) auto auto;
+  }
+  .page-head.chapter .chapter-grid nav.label {
+    padding-top: clamp(0.6rem, 2.8svh, 2rem);
+    gap: 0.45em 0.65em;
+    line-height: 1.25;
+    font-size: clamp(0.61rem, 2.5vw, 0.76rem);
+  }
+  .page-head.chapter .chapter-grid h1 {
+    margin-top: 0.75rem;
+  }
+  .page-head.chapter .chapter-grid .lead {
+    font-size: clamp(1rem, 2.13svh, 1.28rem);
+    line-height: 1.43;
+    margin-bottom: clamp(1.1rem, 3svh, 2rem);
+  }
+  .chapter-grid .character-space {
+    min-height: clamp(10rem, 28svh, 24rem);
+  }
+  .chapter-base {
+    gap: 0.5rem;
+  }
+  .chapter-grid .chapter-base :is(a, button) {
+    font-size: clamp(0.61rem, 2.35vw, 0.78rem);
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+  }
+  .chapter-base a svg {
+    width: 1.15rem;
+  }
+  .chapter-base .cue {
+    gap: 0.4rem;
+  }
+  .chapter-base .cue span:last-child {
+    padding-left: 0.4rem;
+  }
+  .page-head.reference .character-space {
+    min-height: 9rem;
+  }
+  .chapter.reference .chapter-grid {
+    grid-template-rows: auto auto minmax(9rem, 1fr) auto auto;
+  }
+  .page-head.reference .chapter-grid nav.label {
+    padding-top: 0.85rem;
+  }
+  .chapter.reference .set-piece {
+    opacity: 0.72;
+  }
+  [data-act='sign'] .page-head.chapter .chapter-grid h1 {
+    font-size: min(14vw, 8.5svh);
+    white-space: normal;
+    text-wrap: balance;
+  }
+  [data-act='sign'] .chapter-grid h1 em {
+    display: block;
+  }
+  .page-head.chapter .chapter-grid nav.label {
+    flex-wrap: wrap;
+  }
+  .chapter-grid nav.label a {
+    white-space: nowrap;
+  }
+  .mail-topics .label {
+    font-size: 0.75rem;
+  }
+  .correspondence .wrap {
+    padding-block: 2.5rem 2rem;
+  }
+  .envelope {
+    width: min(74vw, 17rem);
+  }
+  .field-caption p {
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+  }
+  .field-topic li {
+    overflow-wrap: anywhere;
+  }
+  .field-next .action {
+    min-height: 54px;
+  }
+  .pass-text a {
+    font-size: clamp(0.58rem, 2.55vw, 0.8rem);
+  }
+  .chapter-grid .lead {
+    max-width: 34ch;
+  }
+  .pass-text {
+    padding-top: calc(var(--header-height) + 23svh);
+  }
+}
+@media (max-width: 380px) {
+  .briefing .actions {
+    gap: 0.6rem;
+  }
+  .briefing .action {
+    font-size: 0.66rem;
+    gap: 0.3rem;
+  }
+  .briefing .solid {
+    padding-inline: 0.8rem;
+  }
+  .chapter-base .cue {
+    max-width: 48%;
+  }
+  .chapter-base a {
+    max-width: 49%;
+  }
+  .chapter-grid .chapter-base :is(a, button) {
+    font-size: 0.575rem;
+  }
+  .mobile-drawer__body {
+    padding-block: 0.4rem 1rem;
+  }
+  .mobile-drawer__group {
+    padding-block: 0.18rem;
+  }
+  .pass-text nav {
+    column-gap: 2.5vw;
+  }
+  .frames button {
+    font-size: 0.53rem;
+  }
+}
+@media (max-height: 680px) and (max-width: 760px) {
+  .page-head.chapter .chapter-grid .lead {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  .page-head.chapter .chapter-grid nav.label {
+    padding-top: 0.3rem;
+  }
+  .chapter-grid .character-space {
+    min-height: 9.5rem;
+  }
+  .chapter-grid .chapter-base {
+    padding-block: 0.3rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .panorama {
+    padding-inline: max(var(--frame), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .panorama .opening-stage {
+    display: grid;
+    grid-template-columns: 55% 45%;
+    grid-template-rows: auto auto;
+    align-content: center;
+    text-align: left;
+    gap: 0.8rem 0;
+    padding-block: 0.6rem;
+  }
+  .opening-stage .registration,
+  .panorama .count,
+  .panorama .scroll-sign {
+    display: none;
+  }
+  .panorama .flight-space {
+    grid-area: 1/2/3/3;
+    height: auto;
+    min-height: 7rem;
+  }
+  .panorama .perch {
+    width: min(23vw, 35svh);
+  }
+  .panorama :is(h1, .scene-title) {
+    font-size: min(7.5vw, 13svh);
+  }
+  .panorama .briefing {
+    margin: 0;
+  }
+  .panorama .briefing p {
+    font-size: clamp(0.8rem, 3.5svh, 1rem);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .panorama .briefing .actions {
+    justify-content: start;
+    gap: 0.7rem;
+  }
+  .panorama .briefing .action {
+    margin-top: 0.35rem;
+    min-height: 42px;
+    padding-inline: 0.6rem;
+  }
+  .panorama .reel {
+    padding-block: 0.3rem;
+    gap: 0.8rem;
+  }
+  .panorama .frames button {
+    font-size: 0.57rem;
+  }
+  .panorama .frames button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .panorama .tide {
+    top: -0.35rem;
+  }
+  .panorama .frame-actions {
+    position: static;
+    transform: none;
+    gap: 0.35rem;
+  }
+  .panorama .frame-actions button {
+    width: 44px;
+    height: 44px;
+  }
+  .chapter-grid {
+    padding-inline: max(var(--frame), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .chapter-grid .chapter-base {
+    padding-block: 0.28rem;
+  }
+  .chapter-grid .chapter-base :is(a, button) {
+    font-size: 0.65rem;
+  }
+  body:not([data-act='dawn']) .chapter-grid nav.label {
+    padding-top: 0.8rem;
+  }
+  .chapter-grid .character-space {
+    min-height: 8rem;
+  }
+  .page-head.chapter .chapter-grid .lead {
+    margin-block: 1rem;
+  }
+}

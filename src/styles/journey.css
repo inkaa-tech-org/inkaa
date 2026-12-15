@@ -1,0 +1,204 @@
+.page-head.panoramic :is(h1, .label) {
+  width: fit-content;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .home .tara-name {
+    font-size: 16px;
+  }
+}
+.inner .companion:not(.travelling) {
+  display: none;
+}
+.tara-name {
+  position: absolute;
+  top: 94%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--inkaa-ivory);
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: none;
+  text-shadow: 0 2px 6px var(--inkaa-midnight);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.home .companion[data-flight='land'] .tara-name {
+  opacity: 0.9;
+}
+.companion .sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+.sparks i {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%);
+  background: var(--inkaa-ivory);
+}
+.sparks i:nth-child(1) {
+  left: 2%;
+  top: 12%;
+}
+.sparks i:nth-child(2) {
+  left: 76%;
+  top: 3%;
+}
+.sparks i:nth-child(3) {
+  left: 98%;
+  top: 48%;
+}
+.sparks i:nth-child(4) {
+  left: 14%;
+  top: 84%;
+}
+.sparks i:nth-child(5) {
+  left: 67%;
+  top: 82%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-trick='constellation'] .sparks {
+    display: block;
+    animation: twirl-stars 1.95s var(--sweep) both;
+  }
+  [data-trick='nap'] .gaze {
+    animation: breathing 2.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes twirl-stars {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(145deg) scale(1.24);
+  }
+  100% {
+    transform: rotate(220deg) scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes breathing {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(12px);
+  }
+}
+
+/* The first visit to Home is the only full-screen introduction. */
+.home-intro {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-intro[data-intro] {
+    display: block;
+    position: fixed;
+    inset: -2px;
+    z-index: 24;
+    width: 128vw;
+    background: var(--inkaa-midnight);
+    pointer-events: none;
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    animation: open-horizon 0.52s 0.53s cubic-bezier(0.27, 0.7, 0.21, 1) both;
+  }
+  @keyframes open-horizon {
+    from {
+      transform: translate3d(-10%, 0, 0);
+    }
+    to {
+      transform: translate3d(-102%, 0, 0);
+      visibility: hidden;
+    }
+  }
+  .home-intro[data-intro] img {
+    display: block;
+    position: absolute;
+    left: calc(12.8vw + 31vw);
+    top: 47%;
+    width: clamp(4.5rem, 8.75vw, 10rem);
+    height: auto;
+    translate: -50% -50%;
+    animation: flare-awake 0.84s cubic-bezier(0.2, 0.8, 0.21, 1) both;
+  }
+  .home-intro[data-intro]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 36% 9% at 37% 47%, #f4f2ec1a, transparent);
+    animation: flare-light 0.78s both;
+  }
+  @media (max-width: 760px) {
+    .home-intro[data-intro] img {
+      left: 62.8vw;
+      top: 24%;
+      width: 3.7rem;
+    }
+    .home-intro[data-intro]::before {
+      background: radial-gradient(ellipse 40% 7% at 49% 24%, #f4f2ec1a, transparent);
+    }
+  }
+  .home .mast h1 span,
+  .home .mast h1 em {
+    animation: opening-word 0.78s var(--sweep) backwards;
+  }
+  .home .mast h1 em {
+    animation-delay: 0.105s;
+  }
+  .home:has(.home-intro[data-intro]) .mast h1 span {
+    animation-delay: 0.53s;
+  }
+  .home:has(.home-intro[data-intro]) .mast h1 em {
+    animation-delay: 0.63s;
+  }
+}
+@keyframes flare-awake {
+  0% {
+    opacity: 0.08;
+    transform: scale(0.58);
+  }
+  50%,
+  66% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+}
+@keyframes flare-light {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.45);
+  }
+  60% {
+    opacity: 1;
+    transform: scaleX(1.25);
+  }
+}
+.companion[data-farewell='submerged'] {
+  pointer-events: none;
+}
+:root[data-detail='light'] .companion svg {
+  filter: none;
+}
+:root[data-detail='light'] .hero.in-view .film img {
+  animation-play-state: paused;
+}
+
+/* Native history already restores the scroll offset. Do not also compensate
+   for the height added when the panorama is measured on a fresh document. */
+html:has(body.home) {
+  overflow-anchor: none;
+}

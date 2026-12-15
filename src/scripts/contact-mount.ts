@@ -1,27 +1,28 @@
-import { createElement } from 'react';
-import { createRoot, hydrateRoot } from 'react-dom/client';
-import ContactForm from '../components/contact/ContactForm';
-
-function mountContactForm(): void {
-  const rootEl = document.getElementById('contact-form-root');
-  if (!rootEl) return;
-
-  const endpoint = rootEl.dataset.endpoint?.trim() ?? '';
-  const ssrEndpoint = rootEl.dataset.ssrEndpoint?.trim() ?? '';
-  const turnstileKey = rootEl.dataset.turnstileKey?.trim() ?? '';
-  const turnstileSrc = rootEl.dataset.turnstileSrc?.trim() ?? '';
-
-  const element = createElement(ContactForm, {
-    initialEndpoint: endpoint,
-    initialTurnstileKey: turnstileKey,
-    initialTurnstileSrc: turnstileSrc,
-  });
-
-  if (endpoint === ssrEndpoint) {
-    hydrateRoot(rootEl, element);
-  } else {
-    createRoot(rootEl).render(element);
+export function mountContact(signal: AbortSignal) {
+  const emailButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const link = document.querySelector<HTMLAnchorElement>('.direct-email');
+  if (emailButton && link) {
+    const notice = document.querySelector<HTMLElement>('.copy-status')!;
+    let clear = 0;
+    emailButton.hidden = false;
+    emailButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.href.slice('mailto:'.length));
+        notice.textContent = 'Email address copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        notice.textContent = 'Select and copy the email address';
+      }
+      window.clearTimeout(clear);
+      clear = window.setTimeout(() => (notice.textContent = ''), 3200);
+    });
   }
+  if (document.getElementById('contact-form-root')?.dataset.endpoint?.trim())
+    void import('./contact-render').then(({ mountContactForm }) => {
+      if (!signal.aborted) mountContactForm(signal);
+    });
 }
-
-mountContactForm();

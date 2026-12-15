@@ -2,14 +2,24 @@ import { Companion } from './Companion';
 import { domains } from '../lib/collections';
 import { Arrow, Link } from './Art';
 
-export function Landscape({ kind, priority = false }: { kind: string; priority?: boolean }) {
+export function Landscape({
+  kind,
+  priority = false,
+  loading = priority ? 'eager' : 'lazy',
+  compact = false,
+}: {
+  kind: string;
+  priority?: boolean;
+  loading?: 'eager' | 'lazy';
+  compact?: boolean;
+}) {
   return (
     <picture className="landscape">
-      <source media="(max-width: 760px)" srcSet={'/scenes/' + kind + '-sm.webp'} />
+      {!compact && <source media="(max-width: 760px)" srcSet={'/scenes/' + kind + '-sm.webp'} />}
       <img
         alt=""
-        src={'/scenes/' + kind + '.webp'}
-        loading={priority ? 'eager' : 'lazy'}
+        src={'/scenes/' + kind + (compact ? '-sm.webp' : '.webp')}
+        loading={loading}
         fetchPriority={priority ? 'high' : 'low'}
         width="1920"
         height="1080"
@@ -78,7 +88,7 @@ export function Opening() {
           <StageArt />
           <div className="briefing">
             <p>
-              We’re developing robotics and autonomous systems for five environments, starting on
+              We’re developing robotics and autonomous systems for defence and security, starting on
               land.
             </p>
             <div className="actions">

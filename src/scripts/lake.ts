@@ -1,3 +1,4 @@
+import { compact } from './quality';
 // Only the reflected light is displaced. The wordmark above the water is the supplied SVG.
 export function startLake(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
@@ -22,7 +23,7 @@ export function startLake(canvas: HTMLCanvasElement) {
   function paint(now: number) {
     frame = 0;
     if (!visible || !ready || still() || document.hidden) return;
-    if (now - last > 32) {
+    if (now - last > (compact() ? 42 : 32)) {
       phase += Math.min(now - last, 70) / 1000;
       last = now;
       const w = canvas.width,
@@ -72,8 +73,8 @@ export function startLake(canvas: HTMLCanvasElement) {
   }
   function resize() {
     if (!mark.complete || !mark.naturalWidth) return;
-    const w = Math.round(Math.min(canvas.clientWidth * devicePixelRatio, 1920));
-    const h = Math.round(Math.min(canvas.clientHeight * devicePixelRatio, 320));
+    const w = Math.round(Math.min(canvas.clientWidth * devicePixelRatio, compact() ? 960 : 1920));
+    const h = Math.round(Math.min(canvas.clientHeight * devicePixelRatio, compact() ? 144 : 320));
     if (!w || !h) return;
     canvas.width = surface.width = w;
     canvas.height = surface.height = h;
@@ -86,6 +87,13 @@ export function startLake(canvas: HTMLCanvasElement) {
     ready = true;
     refresh();
   }
+  window.addEventListener('inkaa:detail', resize);
+  scene.addEventListener('tara:splash', () => {
+    wakeX = 0.69;
+    wakeY = 0.035;
+    incident = performance.now();
+    refresh();
+  });
   mark.addEventListener('load', resize);
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {

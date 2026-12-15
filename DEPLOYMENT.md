@@ -8,7 +8,7 @@
 
 Running `pnpm build` emits a pure static bundle into `dist/` with external styles, hashed JavaScript and no source maps.
 
-Any static edge platform supporting custom response headers and clean-URL HTML resolution (such as Cloudflare Pages or equivalent static hosting) can serve `dist/` directly without a Node.js runtime server in production.
+Netlify runs `pnpm build && pnpm audit:build` and publishes only `dist/`. Leave form handling, injected analytics and third-party scripts off. Verify these settings in the target Netlify project before release.
 
 ---
 
@@ -16,11 +16,11 @@ Any static edge platform supporting custom response headers and clean-URL HTML r
 
 Set these variables **before** running `pnpm prepare:assets` and `pnpm build` (since `scripts/build.mjs`, `SeoHead.tsx`, `public/robots.txt`, `public/_headers`, and `src/pages/Contact.tsx` bake public values at build time):
 
-| Variable                    | Default              | Production Requirement                                                                                            |
-| --------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL`           | `https://inkaa.tech` | Canonical HTTPS origin (`https://inkaa.tech`, no trailing slash)                                                  |
-| `PUBLIC_CONTACT_ENDPOINT`   | Unset (`""`)         | HTTPS URL of the approved enquiry intake endpoint; updates CSP `connect-src` & `form-action` automatically        |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Unset (`""`)         | Optional Cloudflare Turnstile site key; permits `https://challenges.cloudflare.com` in `script-src` & `frame-src` |
+| Variable                    | Default              | Production Requirement                                           |
+| --------------------------- | -------------------- | ---------------------------------------------------------------- |
+| `PUBLIC_SITE_URL`           | `https://inkaa.tech` | Canonical HTTPS origin (`https://inkaa.tech`, no trailing slash) |
+| `PUBLIC_CONTACT_ENDPOINT`   | Unset (`""`)         | Leave unset for the approved email-only contact experience.      |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Unset (`""`)         | Leave unset for this release.                                    |
 
 > **Important:** Because `scripts/prepare-assets.mjs` writes `public/robots.txt`, `public/llms.txt`, and `public/_headers` using `PUBLIC_SITE_URL`, `PUBLIC_CONTACT_ENDPOINT`, and `PUBLIC_TURNSTILE_SITE_KEY`, `pnpm build` executes `prepare-assets` and `generate-og` before bundling so `dist/` always reflects the active environment variables.
 
@@ -55,3 +55,10 @@ pnpm verify
 pnpm audit:deps
 pnpm test:lighthouse
 ```
+
+## 6. Owner review before public launch
+
+- The approved channel for enquiries and grievances is hi@inkaa.tech, hosted on Gmail. Test sending and receiving a message with permission. Confirm mailbox access, deletion procedures and actual email and Netlify log retention with the owner. Update the privacy notice if the configuration changes.
+- Obtain approval for the registered office, CIN, telephone number, any applicable fax and the named person for enquiries and grievances. Add them alongside the company name and email on the homepage before launch. The telephone and address have deliberately been deferred. See [MCA Rule 26](https://www.mca.gov.in/Ministry/pdf/CompaniesThridAmendementRules_28072016.pdf#page=10).
+- Have counsel review the terms, privacy notice, grievance arrangements and applicable commencement dates. See the [2011 Rules](https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf), [DPDP commencement notification](https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf#page=2) and [2025 Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf#page=24). Compare actual service settings with [Netlify](https://www.netlify.com/privacy/) and [Google](https://policies.google.com/privacy?hl=en).
+- On an authorised preview, verify HTTPS, clean URLs, 404 status, security headers, the final canonical origin and no unexpected cookies or external requests. Check navigation on physical iOS and Android devices. After final approval, verify the public policies match the released configuration.

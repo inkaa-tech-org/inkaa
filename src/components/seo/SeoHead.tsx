@@ -48,7 +48,7 @@ export function SeoHead({
   return (
     <>
       <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
       {cspContent && <meta httpEquiv="Content-Security-Policy" content={cspContent} />}
       <title>{title}</title>
       <meta name="description" content={description} />
@@ -56,7 +56,6 @@ export function SeoHead({
       {!noindex && <link rel="canonical" href={canonicalUrl} />}
       <meta name="theme-color" content={SITE_CONFIG.themeColor} />
 
-      <link rel="icon" href="/favicon.ico" sizes="32x32" />
       <link
         rel="icon"
         href="/favicon-dark.svg"
@@ -69,7 +68,7 @@ export function SeoHead({
         type="image/svg+xml"
         media="(prefers-color-scheme: dark)"
       />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.webp" />
       <link rel="manifest" href="/site.webmanifest" />
 
       <link
@@ -96,6 +95,7 @@ export function SeoHead({
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImageUrl} />
+      <meta property="og:image:type" content="image/webp" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={ogImageAlt} />

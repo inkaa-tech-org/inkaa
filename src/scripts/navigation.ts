@@ -11,7 +11,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   ].join(', ');
 
   return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter(
-    (el) => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true'
+    (el) => !el.closest('[hidden],[inert],[aria-hidden="true"]') && el.getClientRects().length > 0
   );
 }
 
@@ -94,6 +94,7 @@ function initNavigation(): void {
     closeDesktopPanels();
     isMobileOpen = true;
     mobileDrawer.hidden = false;
+    mobileDrawer.scrollTop = 0;
     mobileToggle.setAttribute('aria-expanded', 'true');
     mobileToggle.setAttribute('aria-label', 'Close navigation menu');
     document.documentElement.classList.add('nav-drawer-open');
@@ -128,10 +129,25 @@ function initNavigation(): void {
     closeMobileDrawer(true);
   });
 
+  window.addEventListener('pagehide', () => {
+    closeDesktopPanels();
+    closeMobileDrawer(false);
+  });
   if (mobileDrawer) {
+    const toggles = mobileDrawer.querySelectorAll<HTMLButtonElement>('[data-mobile-group]');
+    for (const toggle of toggles)
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        for (const button of toggles) {
+          const visible = open && button === toggle;
+          button.setAttribute('aria-expanded', String(visible));
+          document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !visible;
+        }
+        toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
     mobileDrawer.addEventListener('click', (event) => {
       const target = event.target;
-      if (target instanceof HTMLAnchorElement) {
+      if (target instanceof Element && target.closest('a[href]')) {
         closeMobileDrawer(false);
       }
     });
@@ -197,54 +213,61 @@ function initNavigation(): void {
   desktopMedia.addEventListener('change', handleBreakpointChange);
 
   // Light / Dark header surface adaptation via IntersectionObserver
-  const surfaceSections = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-header-surface]')
-  );
-
   let surfaceObserver: IntersectionObserver | null = null;
-  if (surfaceSections.length > 0 && 'IntersectionObserver' in window) {
-    const visibleSurfaces = new Set<HTMLElement>();
-
-    const applyTopmostVisibleSurface = (): void => {
-      if (visibleSurfaces.size === 0) return;
-      // Choose the last intersecting section in document order (the lower/current band under header)
-      let chosen: HTMLElement | null = null;
-      for (const section of surfaceSections) {
-        if (visibleSurfaces.has(section)) {
-          chosen = section;
-        }
-      }
-      const nextSurface = chosen?.dataset.headerSurface as SurfacePolarity | undefined;
-      if (nextSurface === 'light' || nextSurface === 'dark') {
-        if (header.dataset.surface !== nextSurface) {
-          header.dataset.surface = nextSurface;
-        }
-      }
-    };
-
-    surfaceObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) {
-            visibleSurfaces.add(el);
-          } else {
-            visibleSurfaces.delete(el);
-          }
-        }
-        applyTopmostVisibleSurface();
-      },
-      {
-        rootMargin: '-24px 0px -88% 0px',
-        threshold: 0,
-      }
+  function observeSections() {
+    if (!header) return;
+    surfaceObserver?.disconnect();
+    const surfaceSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-header-surface]')
     );
 
-    for (const section of surfaceSections) {
-      surfaceObserver.observe(section);
+    if (surfaceSections.length > 0 && 'IntersectionObserver' in window) {
+      const visibleSurfaces = new Set<HTMLElement>();
+
+      const applyTopmostVisibleSurface = (): void => {
+        if (visibleSurfaces.size === 0) return;
+        // Choose the last intersecting section in document order (the lower/current band under header)
+        let chosen: HTMLElement | null = null;
+        for (const section of surfaceSections) {
+          if (visibleSurfaces.has(section)) {
+            chosen = section;
+          }
+        }
+        const nextSurface = chosen?.dataset.headerSurface as SurfacePolarity | undefined;
+        if (nextSurface === 'light' || nextSurface === 'dark') {
+          if (header.dataset.surface !== nextSurface) {
+            header.dataset.surface = nextSurface;
+          }
+        }
+      };
+
+      surfaceObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              visibleSurfaces.add(el);
+            } else {
+              visibleSurfaces.delete(el);
+            }
+          }
+          applyTopmostVisibleSurface();
+        },
+        {
+          rootMargin: '-24px 0px -88% 0px',
+          threshold: 0,
+        }
+      );
+
+      for (const section of surfaceSections) {
+        surfaceObserver.observe(section);
+      }
     }
   }
-
+  observeSections();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) observeSections();
+  });
   const handlePageHide = (event: PageTransitionEvent): void => {
     if (event.persisted) return;
     document.removeEventListener('keydown', handleKeyDown);

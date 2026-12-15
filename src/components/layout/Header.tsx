@@ -4,7 +4,11 @@ import {
   normalizePath,
   PRIMARY_NAV_ITEMS,
 } from '../../lib/navigation';
+
 import type { SurfacePolarity } from '../../lib/site';
+function preview(path: string) {
+  return path.split('/').at(-1)!;
+}
 export function Header({
   currentPath,
   initialSurface,
@@ -93,25 +97,28 @@ export function Header({
                           hidden
                         >
                           <div className="inkaa-container editorial-grid site-header__panel-grid">
-                            <div className="site-header__panel-lead">
-                              <p className="type-h3 site-header__panel-title">{item.label}</p>
-                              {item.summary && (
-                                <p className="type-small site-header__panel-summary">
-                                  {item.summary}
-                                </p>
-                              )}
-                              <a href={item.href} className="site-header__panel-overview">
-                                Explore {item.label}
-                                <span aria-hidden="true">→</span>
-                              </a>
+                            <div className="menu-view" aria-hidden="true">
+                              <img
+                                className="menu-image"
+                                alt=""
+                                loading="lazy"
+                                width="960"
+                                height="540"
+                                src={'/scenes/' + preview(item.children[0].href) + '-sm.webp'}
+                              />
+                              <div className="menu-caption">
+                                <span>{item.label}</span>
+                                <em>{item.children[0].label}</em>
+                                <p>{item.children[0].description}</p>
+                              </div>
                             </div>
-
                             <ul className="site-header__panel-links">
-                              {item.children.map((child) => {
+                              {item.children.map((child, index) => {
                                 const childActive = currentPath === normalizePath(child.href);
                                 return (
                                   <li key={child.href} className="site-header__panel-item">
                                     <a
+                                      data-view-scene={preview(child.href)}
                                       href={child.href}
                                       className={
                                         'site-header__panel-link' +
@@ -120,11 +127,14 @@ export function Header({
                                       aria-current={childActive ? 'page' : undefined}
                                     >
                                       <span className="site-header__panel-link-head">
-                                        {child.indexCode && (
-                                          <span className="type-index site-header__panel-index">
-                                            {child.indexCode}
-                                          </span>
-                                        )}
+                                        <span
+                                          className="site-header__panel-index"
+                                          aria-hidden="true"
+                                        >
+                                          {item.id === 'domains'
+                                            ? (child.indexCode ?? '—')
+                                            : String(index + 1).padStart(2, '0')}
+                                        </span>
                                         <span className="site-header__panel-link-label">
                                           {child.label}
                                         </span>
@@ -281,29 +291,64 @@ export function Header({
                     {item.label}
                   </a>
                   {item.children && (
-                    <ul className="mobile-drawer__sublist">
-                      {item.children.map((child) => {
-                        const childActive = currentPath === normalizePath(child.href);
-                        return (
-                          <li key={child.href}>
-                            <a
-                              href={child.href}
-                              className={
-                                'mobile-drawer__sublink' + (childActive ? ' is-active' : '')
-                              }
-                              aria-current={childActive ? 'page' : undefined}
-                            >
-                              {child.indexCode && (
-                                <span className="type-index mobile-drawer__index">
-                                  {child.indexCode}
-                                </span>
-                              )}
-                              <span>{child.label}</span>
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <>
+                      <button
+                        type="button"
+                        data-mobile-group=""
+                        className="group-control"
+                        aria-label={'Toggle ' + item.label + ' links'}
+                        aria-controls={'links-' + item.id}
+                        aria-expanded={isNavPathActive(currentPath, item.href)}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="22"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12H19" />
+                          <path d="M12 5V19" />
+                        </svg>
+                      </button>
+                      <ul
+                        id={'links-' + item.id}
+                        hidden={!isNavPathActive(currentPath, item.href)}
+                        className="mobile-drawer__sublist"
+                      >
+                        {item.children.map((child) => {
+                          const childActive = currentPath === normalizePath(child.href);
+                          return (
+                            <li key={child.href}>
+                              <a
+                                href={child.href}
+                                className={
+                                  'mobile-drawer__sublink' + (childActive ? ' is-active' : '')
+                                }
+                                aria-current={childActive ? 'page' : undefined}
+                              >
+                                {child.indexCode && (
+                                  <span className="type-index mobile-drawer__index">
+                                    {child.indexCode}
+                                  </span>
+                                )}
+                                <span>{child.label}</span>
+                                <img
+                                  className="drawer-thumb"
+                                  alt=""
+                                  loading="lazy"
+                                  width="72"
+                                  height="40"
+                                  src={'/scenes/' + preview(child.href) + '-sm.webp'}
+                                />
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </>
                   )}
                 </li>
               );

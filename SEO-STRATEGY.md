@@ -18,18 +18,9 @@ INKAA's search and answer-engine architecture pairs clean semantic HTML with ver
 
 **Important Brand Rule:** `logos/social/inkaa-social-preview.png` (`1200×760`) is an internal social proof sheet showing labelled layout variants and is **never** used as an Open Graph image.
 
-Instead, `pnpm generate:og` deterministically generates eight `1200×630` PNGs into `public/og/`:
+Run `pnpm build` to prepare the artwork and generate sixteen 1200×630 WebP cards. Technology and Applications each have a section card and four distinct detail cards. The other cards cover the home page, Domains, Research, Company, Insights and Contact.
 
-- `default.png` (`/`)
-- `domains.png` (`/domains*`)
-- `technology.png` (`/technology*`)
-- `research.png` (`/research`)
-- `applications.png` (`/applications*`)
-- `company.png` (`/company*`)
-- `insights.png` (`/insights*`)
-- `contact.png` (`/contact`)
-
-Each card embeds exclusively `#101D2C` and `#F4F2EC`, the exact Horizon flare and horizontal wordmark SVG paths, and subsetted `Instrument Sans`, `Newsreader`, and `IBM Plex Mono` typography rasterised via `@resvg/resvg-js`, with PNG ancillary metadata chunks stripped. `SeoHead.tsx` emits `og:image`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, and `twitter:card="summary_large_image"`.
+Each card embeds exclusively `#101D2C` and `#F4F2EC`, the exact Horizon flare and horizontal wordmark SVG paths, and subsetted `Instrument Sans`, `Newsreader`, and `IBM Plex Mono` typography rasterised via `@resvg/resvg-js`, then encoded as WebP with sharp. `SeoHead.tsx` emits `og:image`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, and `twitter:card="summary_large_image"`.
 
 ---
 

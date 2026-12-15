@@ -1,61 +1,42 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('/contact Form, Unconfigured Honesty & Validation', () => {
-  test('displays honest unconfigured banner, 4 categories, zero fake emails, and real Zod validation with focus-first-invalid', async ({
+test.describe('Contact by email and configured enquiry validation', () => {
+  test('unconfigured contact offers direct email and four subject links without collecting personal data', async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value: string) => {
+            if (value !== 'hi@inkaa.tech') throw new Error('Unexpected contact address');
+          },
+        },
+      });
+    });
     await page.goto('/contact', { waitUntil: 'networkidle' });
-
-    const bodyText = await page.locator('main').innerText();
-    expect(bodyText).not.toMatch(/@inkaa\./i);
-
-    // Unconfigured pre-release notice must be visible
-    const statusRegion = page.locator('main [role="status"], main [aria-live="polite"]').first();
-    await expect(statusRegion).toBeVisible();
-    await expect(statusRegion).toContainText(/not enabled|not configured|pre-release|unavailable/i);
-
-    // 4 category radio options inside a fieldset + legend
-    const fieldset = page.locator('main form fieldset').first();
-    await expect(fieldset.locator('legend')).toBeVisible();
-    for (const category of ['general', 'partnerships', 'media', 'careers']) {
-      await expect(fieldset.locator(`input[type="radio"][value="${category}"]`)).toBeVisible();
-    }
-
-    // Submit empty form -> must trigger Zod validation errors and focus first invalid input
-    const submitBtn = page.locator('main form button[type="submit"]');
-    await submitBtn.click();
-
-    const nameInput = page.locator('main form input[name="name"]');
-    await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
-    const describedById = await nameInput.getAttribute('aria-describedby');
-    expect(describedById).toBeTruthy();
-    if (describedById) {
-      await expect(page.locator(`#${describedById}`)).toBeVisible();
-    }
-
-    const activeName = await page.evaluate(
-      () => (document.activeElement as HTMLInputElement | null)?.name ?? ''
+    await expect(page.locator('main form')).toHaveCount(0);
+    await expect(page.locator('main .direct-email')).toHaveAttribute(
+      'href',
+      'mailto:hi@inkaa.tech'
     );
-    expect(activeName).toBe('name');
-
-    // Fill valid values while still unconfigured -> must report honest unavailable notice, never fake success
-    await fieldset.locator('input[type="radio"][value="partnerships"]').check();
-    await nameInput.fill('Aarav Rao');
-    await page.locator('main form input[name="organisation"]').fill('Deccan Robotics Lab');
-    await page.locator('main form input[name="email"]').fill('aarav@example.org');
-    await page
-      .locator('main form textarea[name="message"]')
-      .fill('We would like to discuss terrestrial autonomy verification research with INKAA.');
-
-    await submitBtn.click();
-
-    const feedback = page
-      .locator('main form [role="status"], main form [role="alert"], main [aria-live]')
-      .last();
-    await expect(feedback).toContainText(
-      /not configured|nothing was sent|unavailable|not enabled/i
-    );
-    await expect(feedback).not.toContainText(/thank you.*received|message sent successfully/i);
+    await expect(page.locator('footer')).toContainText('INKAA TECHNOLOGIES PVT LTD');
+    await expect(page.locator('footer a[href="mailto:hi@inkaa.tech"]')).toBeVisible();
+    await expect(page.locator('.mail-privacy a')).toHaveAttribute('href', '/privacy');
+    const links = page.locator('.mail-topics a[href^="mailto:"]');
+    await expect(links).toHaveCount(4);
+    for (const [i, subject] of [
+      'Research',
+      'Partnerships',
+      'Media',
+      'General enquiries',
+    ].entries()) {
+      await expect(links.nth(i)).toHaveAttribute(
+        'href',
+        'mailto:hi@inkaa.tech?subject=' + encodeURIComponent('INKAA — ' + subject)
+      );
+    }
+    await page.getByRole('button', { name: 'Copy email address' }).click();
+    await expect(page.getByRole('status')).toHaveText('Email address copied');
   });
 
   test('configured mock endpoint handles honeypot suppression, loading/success, 60s rate limit, and non-destructive error recovery', async ({
@@ -157,6 +138,23 @@ test.describe('/contact Form, Unconfigured Honesty & Validation', () => {
     await page.evaluate(() => sessionStorage.clear());
 
     const form = page.locator('main form');
+    // Submit empty form -> must trigger Zod validation errors and focus first invalid input
+    const submitBtn = page.locator('main form button[type="submit"]');
+    await submitBtn.click();
+
+    const nameInput = page.locator('main form input[name="name"]');
+    await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+    const describedById = await nameInput.getAttribute('aria-describedby');
+    expect(describedById).toBeTruthy();
+    if (describedById) {
+      await expect(page.locator(`#${describedById}`)).toBeVisible();
+    }
+
+    const activeName = await page.evaluate(
+      () => (document.activeElement as HTMLInputElement | null)?.name ?? ''
+    );
+    expect(activeName).toBe('name');
+
     const messageText = 'Preserved inquiry body during simulated HTTP 500 failure.';
     await form.locator('input[name="name"]').fill('Vikram Sen');
     await form.locator('input[name="email"]').fill('vikram@example.org');
@@ -174,7 +172,10 @@ test.describe('/contact Form, Unconfigured Honesty & Validation', () => {
 test('without scripts, enquiry details cannot be submitted through a URL', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto('/contact');
-  await expect(page.locator('form')).toHaveAttribute('method', 'post');
-  await expect(page.locator('button[type=submit]')).toBeDisabled();
+  await expect(page.locator('form')).toHaveCount(0);
+  await expect(page.locator('main .direct-email')).toHaveAttribute('href', 'mailto:hi@inkaa.tech');
+  await expect(page.locator('.mail-privacy a')).toHaveAttribute('href', '/privacy');
+  await expect(page.locator('.mail-topics a[href^="mailto:"]')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Copy email address' })).toHaveCount(0);
   await page.close();
 });

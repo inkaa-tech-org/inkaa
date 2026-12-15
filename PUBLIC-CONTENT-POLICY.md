@@ -11,7 +11,7 @@ Public pages may accurately communicate only the following approved facts:
 - **Identity:** INKAA is an early-stage deep-technology organisation developing robotics, autonomy, and intelligent systems across five physical environments—**Land**, **Sky**, **Water**, **Space**, and **Underground**—**starting with land**.
 - **Brand Origin:** The name derives from the Telugu word **ఇంకా** (_inkaa_, meaning “more”), paired with the Horizon flare mark representing insight breaking beyond current limits.
 - **Technology Architecture:** Four interlocking disciplines—Autonomy, Robotics, Intelligence, and Simulation—guided by simulation-first verification and human accountability.
-- **Intended Application Areas:** Industrial Logistics, Infrastructure, Emergency Response, and Defence & Security, framed strictly as **intended public-purpose research directions**, not active commercial deployments.
+- **Intended Application Areas:** Defence and Security (first priority), Industrial Logistics, Infrastructure and Emergency Response, framed strictly as **intended public-purpose research directions**, not active commercial deployments.
 
 ---
 
@@ -48,5 +48,6 @@ Both `/privacy` and `/terms` carry an explicit **Pre-release legal review notice
 
 ## 5. Contact & Enquiry Boundaries
 
+- The public company name is INKAA TECHNOLOGIES PVT LTD. The approved public contact address is hi@inkaa.tech.
 - Never invent placeholder contact emails (`@inkaa...`) or phone numbers anywhere on `/contact`, `/security`, `/privacy`, or in `<footer>` or JSON-LD.
 - Until `PUBLIC_CONTACT_ENDPOINT` is wired to an approved, audited intake backend, `/contact` must display its pre-release inactive state honestly.

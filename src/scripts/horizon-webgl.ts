@@ -1,3 +1,4 @@
+import { compact } from './quality';
 import type { Size, FrameState, Driver, Update } from './terrain';
 export interface HorizonController {
   setState: (state: FrameState) => void;
@@ -16,8 +17,9 @@ export function mountHorizonWebGL(placeholder: HTMLCanvasElement): HorizonContro
   const size = (): Size => ({
     width: Math.max(1, canvas.clientWidth),
     height: Math.max(1, canvas.clientHeight),
-    ratio: devicePixelRatio || 1,
+    ratio: compact() ? 1 : devicePixelRatio || 1,
     low:
+      compact() ||
       innerWidth < 768 ||
       navigator.hardwareConcurrency <= 4 ||
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4,
@@ -48,7 +50,9 @@ export function mountHorizonWebGL(placeholder: HTMLCanvasElement): HorizonContro
       visibility();
     }
   });
-  const resize = new ResizeObserver(() => send({ size: size() }));
+  const refresh = () => send({ size: size() });
+  const resize = new ResizeObserver(refresh);
+  window.addEventListener('inkaa:detail', refresh);
   function observe() {
     intersection.observe(canvas);
     resize.observe(canvas);
@@ -101,6 +105,7 @@ export function mountHorizonWebGL(placeholder: HTMLCanvasElement): HorizonContro
     },
     dispose() {
       disposed = true;
+      window.removeEventListener('inkaa:detail', refresh);
       window.removeEventListener('pointermove', look);
       intersection.disconnect();
       resize.disconnect();

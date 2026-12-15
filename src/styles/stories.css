@@ -1,0 +1,709 @@
+.field,
+.atlas,
+.notebook,
+.mission,
+.essays,
+.story,
+.disciplines,
+.priorities {
+  overflow: clip;
+}
+.field {
+  --space: clamp(4rem, 8vw, 11rem);
+  --edge: max(6vw, (100vw - 100rem)/2);
+}
+.field-duo,
+.field-bench,
+.field-route,
+.field-load,
+.field-cave,
+.field-light,
+.field-span,
+.field-experiment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 6vw;
+  padding: var(--space) var(--edge);
+}
+.field-caption p {
+  font: italic 370 clamp(3rem, 6vw, 8rem)/0.99 var(--font-serif);
+  letter-spacing: -0.046em;
+  margin-top: 0.35em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.field-prose,
+.field-topic p,
+.field-topic ul {
+  font: 400 clamp(1.07rem, 1.34vw, 1.43rem)/1.62 var(--font-sans);
+  letter-spacing: -0.013em;
+  max-width: 58ch;
+  text-wrap: pretty;
+  color: var(--surface-muted);
+}
+.field-prose p:first-child {
+  font: 400 1.38em/1.36 var(--font-serif);
+  color: var(--surface-fg);
+}
+.field-prose p + p,
+.field-caption + .field-prose {
+  margin-top: 1.35em;
+}
+.field-photo {
+  position: relative;
+  overflow: hidden;
+  height: 55svh;
+}
+.field-photo > .landscape {
+  scale: 1.22;
+}
+.field-machine {
+  align-self: start;
+  width: min(100%, 68svh);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  position: sticky;
+  top: 16svh;
+}
+.field-machine .study {
+  display: block;
+}
+.field-index {
+  display: grid;
+  align-self: start;
+  max-width: 34rem;
+  position: sticky;
+  top: calc(var(--header-height) + 3rem);
+}
+.field-index a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4em;
+  font-size: clamp(1rem, 1.4vw, 1.6rem);
+  padding-block: 1.1em;
+  border-bottom: 1px solid var(--surface-border-strong);
+  font-weight: 500;
+}
+.field-index small {
+  position: relative;
+  font: 500 0.75em var(--font-mono);
+}
+.field-index small::after {
+  content: '✦';
+  position: absolute;
+  left: calc(100% + 0.4em);
+  font-family: var(--font-sans);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.field-index a[aria-current] small::after {
+  opacity: 1;
+}
+.field-topic {
+  display: grid;
+  align-items: start;
+  gap: 1.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  border-top: 1px solid var(--surface-border);
+  padding-block: clamp(2rem, 5vw, 6rem);
+  scroll-margin-top: 1.2rem;
+}
+.field-topic h2:not([class]) {
+  font: 500 clamp(2rem, 3.7vw, 5rem)/1.02 var(--font-sans);
+  letter-spacing: -0.05em;
+  text-transform: none;
+  margin-bottom: 0.6em;
+  overflow-wrap: anywhere;
+}
+.field-topic li {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--surface-border);
+}
+.field-no {
+  font: 500 clamp(0.85rem, 1vw, 1.25rem)/2 var(--font-mono);
+}
+.field-next {
+  margin: 0 var(--edge);
+  border-top: 1px solid var(--surface-border);
+  padding: 2rem 0 4rem;
+}
+.field-next .action {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  font: italic 400 clamp(2.2rem, 6vw, 7rem)/1.2 var(--font-serif);
+  letter-spacing: -0.04em;
+  text-transform: none;
+  text-align: left;
+}
+.field-next svg {
+  width: 0.72em;
+  height: 0.72em;
+  flex: none;
+}
+.field-next .action::after {
+  display: none;
+}
+.field-overlook,
+.field-summit {
+  min-height: 87svh;
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  padding: var(--space) var(--edge);
+  align-items: center;
+}
+:is(.field-summit, .field-overlook) .field-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -1;
+}
+:is(.field-summit, .field-overlook) .field-photo::after,
+.atlas a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #101d2cf7, #101d2c99 41%, #101d2c22 82%);
+}
+.field-terraces,
+.field-flight,
+.field-orbits,
+.field-takes,
+.field-crates,
+.field-network,
+.field-arches {
+  padding: var(--space) var(--edge);
+}
+.field-terraces .field-topic {
+  width: 75%;
+  gap: 7vw;
+}
+.field-terraces .field-topic:nth-child(2n) {
+  margin-left: 25%;
+}
+.field-terraces .field-no,
+.field-arches .field-no {
+  font: italic 350 clamp(3rem, 9vw, 11rem)/0.88 var(--font-serif);
+}
+.field-flight {
+  background: linear-gradient(var(--inkaa-ivory), var(--inkaa-midnight-20));
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+.field-flight .field-topic {
+  width: 49%;
+  margin-top: -4rem;
+}
+.field-flight .field-topic:nth-child(odd) {
+  align-self: end;
+}
+.field-depths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6vw;
+  padding-right: var(--edge);
+}
+.field-depths > div:first-child {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  align-items: end;
+  padding: 3rem var(--edge) 12svh;
+  isolation: isolate;
+}
+.field-depths .field-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -1;
+  scale: 1 -1;
+  mask-image: linear-gradient(0deg, #101d2c, transparent 73%);
+}
+.field-depths .field-index {
+  align-self: end;
+}
+.field-depths .field-topic,
+.field-route .field-topic {
+  min-height: 71svh;
+  align-content: center;
+}
+.field-space .field-summit {
+  justify-content: center;
+  text-align: center;
+}
+.field-space .field-summit .label {
+  justify-content: center;
+}
+.field-space .field-photo::after {
+  background: linear-gradient(#101d2c44, #101d2caa 36%, #101d2c);
+}
+.field-orbits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  background: radial-gradient(ellipse at bottom, #f4f2ec26, transparent 70%);
+}
+.field-orbits .field-topic {
+  display: block;
+}
+.field-orbits .field-topic:nth-child(even) {
+  translate: 0 4vw;
+}
+.field-orbits .field-topic:last-child {
+  grid-column: 1/-1;
+  justify-self: center;
+  text-align: center;
+}
+.field-orbits .field-no {
+  border: 1px solid var(--surface-border-strong);
+  border-radius: 50%;
+  width: 4rem;
+  line-height: 4rem;
+  text-align: center;
+  margin-bottom: 2em;
+}
+.field-orbits .field-topic:last-child .field-no {
+  margin-inline: auto;
+}
+.field-cave .field-photo {
+  grid-column: 2;
+  grid-row: 1/3;
+  height: 90svh;
+  position: sticky;
+  top: 8svh;
+  clip-path: polygon(25% 0, 100% 0, 100% 80%, 76% 100%, 0 100%, 0 18%);
+}
+.field-bench {
+  align-items: center;
+  background: var(--inkaa-midnight-08);
+}
+.field-bench .field-index,
+.field-light .field-index,
+.beacon .field-index {
+  margin-top: 3rem;
+}
+.field-bench .field-machine {
+  position: relative;
+  top: 0;
+}
+.field-network .field-index,
+.field-experiment .field-index,
+.field-overlook .field-index,
+.field-route .field-index {
+  position: relative;
+  top: 0;
+}
+.field-network .field-index {
+  margin-left: auto;
+}
+.field-network .field-topic {
+  grid-template-columns: 1fr 1.6fr;
+  margin-top: 5rem;
+}
+.field-network .field-no {
+  font: italic 380 12vw/1 var(--font-serif);
+}
+.field-experiment {
+  padding-bottom: 0;
+}
+.field-takes > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  align-items: center;
+  margin-bottom: 4vw;
+}
+.field-takes > div:nth-child(even) .field-photo {
+  order: 2;
+}
+.field-takes .field-photo {
+  height: 38svh;
+}
+.field-load {
+  align-items: center;
+}
+.field-load .field-machine {
+  position: relative;
+  top: auto;
+}
+.field-crates,
+.field-arches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3vw;
+}
+:is(.field-crates, .field-arches) .field-topic {
+  display: block;
+}
+:is(.field-crates, .field-arches) .field-topic h2:not([class]) {
+  font-size: clamp(1.75rem, 2.85vw, 3.75rem);
+  margin-top: 1em;
+}
+.field-crates {
+  padding-top: 0;
+  gap: 0;
+}
+.field-crates .field-topic {
+  padding: 2vw;
+  background: var(--inkaa-midnight-08);
+}
+.field-crates .field-topic:nth-child(2) {
+  background: var(--inkaa-midnight-20);
+  translate: 0 -3vw;
+}
+.field-span {
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  padding-bottom: 0;
+}
+.field-span .field-photo {
+  border-radius: 50% 50% 0 0/80% 80% 0 0;
+}
+.field-arches .field-topic {
+  border-radius: 50% 50% 0 0/10rem 10rem 0 0;
+  text-align: center;
+}
+.field-arches .field-no {
+  font-size: 6vw;
+}
+.field-arches ul {
+  text-align: left;
+}
+.field-light {
+  background: radial-gradient(ellipse at right, #f4f2ec30, transparent 66%), var(--inkaa-midnight);
+}
+.field-light .field-topic {
+  min-height: 50svh;
+  align-content: center;
+}
+/* The environment index becomes a sequence of full-bleed landscape links. */
+.atlas a {
+  position: relative;
+  contain: paint;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  min-height: 74svh;
+  padding: 6vw;
+  overflow: hidden;
+}
+/* Keep the clip, lighting and type fixed. Only the photo pans, at the
+   same 122% base crop even before the first animation frame. */
+.atlas a::after,
+.atlas .landscape {
+  z-index: 0;
+}
+.atlas a > span {
+  z-index: 1;
+}
+.atlas .landscape img {
+  inset: -11%;
+  width: 122%;
+  height: 122%;
+  max-width: none;
+}
+/* Pan a constant crop. Repeatedly rescaling a detailed landscape as
+   the scroll reverses makes its fine edges shimmer. */
+@keyframes atlas-pan {
+  from {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(6%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .atlas a {
+      view-timeline-name: --landscape;
+    }
+    .atlas .landscape img {
+      animation: atlas-pan linear both;
+      animation-timeline: --landscape;
+    }
+  }
+}
+.atlas .label {
+  grid-column: 1/-1;
+  color: inherit;
+}
+.atlas a > span:nth-last-child(2) {
+  font: italic 380 min(13vw, 22svh)/1.3 var(--font-serif);
+  letter-spacing: -0.06em;
+}
+.atlas a:last-child > span:nth-last-child(2) {
+  font-size: min(11vw, 20svh);
+}
+.atlas a > span:last-child {
+  font-size: 5vw;
+  transition: transform 0.6s var(--sweep);
+}
+.atlas a:hover > span:last-child {
+  transform: translate(20%, -20%);
+}
+.atlas a:nth-of-type(even) {
+  text-align: right;
+}
+.atlas a:nth-of-type(even) .label {
+  justify-content: flex-end;
+}
+.atlas a:nth-of-type(even)::after {
+  scale: -1 1;
+}
+.atlas a:nth-of-type(even) > span:last-child {
+  grid-area: 2/1;
+  justify-self: start;
+}
+.atlas a:nth-of-type(even) > span:nth-last-child(2) {
+  grid-area: 2/1/3/3;
+}
+.disciplines .architecture {
+  align-items: start;
+  margin-top: 0;
+}
+.disciplines .plate,
+.mission > div:first-child {
+  position: sticky;
+  top: 21svh;
+}
+.disciplines .architecture a {
+  min-height: 38svh;
+}
+.disciplines .architecture h3:not([class]) {
+  font-size: clamp(2.35rem, 4.4vw, 5.8rem);
+}
+.priorities .use-cases {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+.priorities .use-cases a:first-child {
+  grid-column: 1/-1;
+  min-height: 51svh;
+  position: relative;
+  isolation: isolate;
+  background: var(--inkaa-midnight);
+  color: var(--inkaa-ivory);
+  padding: 4vw;
+  justify-content: end;
+}
+.priorities .use-cases a:first-child p {
+  color: inherit;
+}
+.priorities .use-cases a:first-child h3 {
+  font-size: clamp(2.5rem, 5.7vw, 6.8rem);
+}
+.mission img {
+  width: 78%;
+  margin-top: 2.5rem;
+}
+.inner .mission h2 {
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-size: clamp(3rem, 8.8vw, 11rem);
+}
+.story section {
+  min-height: 73svh;
+}
+.story section:nth-child(2) > img {
+  order: 2;
+  width: 65%;
+  height: auto;
+}
+[data-act='balance'] .essays {
+  counter-reset: principle;
+}
+[data-act='balance'] .essays section {
+  min-height: 64svh;
+  counter-increment: principle;
+  position: relative;
+  align-items: center;
+}
+[data-act='balance'] .essays section .label {
+  font-size: 0;
+}
+[data-act='balance'] .essays section .label::before {
+  content: counter(principle, upper-roman);
+  font: italic 350 13vw/1 var(--font-serif);
+}
+[data-act='test'] .essays {
+  display: grid;
+  gap: 3vw;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-act='test'] .essays section {
+  display: block;
+  padding: 2vw 0;
+  border-top: 1px solid var(--surface-border);
+}
+[data-act='test'] .essays section h2 {
+  font-size: clamp(2rem, 3.3vw, 4.8rem);
+  margin-top: 2.5rem;
+}
+.notebook {
+  min-height: 65svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: repeating-linear-gradient(transparent 0 3.94rem, #101d2c14 3.94rem 4rem);
+}
+.inner .notebook h2 {
+  font: 500 clamp(2.8rem, 7vw, 8rem)/1 var(--font-sans);
+  letter-spacing: -0.058em;
+  text-wrap: balance;
+  max-width: 15ch;
+}
+@media (max-width: 900px) {
+  .field-machine {
+    width: min(72vw, 38svh);
+    position: relative;
+    top: auto;
+  }
+  .field-index {
+    position: static;
+  }
+  .field-duo,
+  .field-bench,
+  .field-route,
+  .field-load,
+  .field-cave,
+  .field-light,
+  .field-span,
+  .field-experiment,
+  .field-takes > div,
+  .field-crates,
+  .field-depths,
+  .field-orbits,
+  .field-arches,
+  [data-act='test'] .essays {
+    grid-template-columns: 100%;
+    gap: 2.5rem;
+  }
+  .field-topic {
+    gap: 1rem;
+  }
+  .field-terraces .field-topic:nth-child(2n),
+  .field-terraces .field-topic,
+  .field-flight .field-topic {
+    width: 100%;
+    margin: 0;
+  }
+  .field-flight {
+    gap: 0;
+  }
+  .field-terraces .field-no,
+  .field-arches .field-no {
+    font-size: 2.7rem;
+  }
+  .field-depths {
+    padding-right: 0;
+  }
+  .field-depths > div:first-child {
+    height: 73svh;
+    position: relative;
+  }
+  .field-depths > div:nth-child(2) {
+    padding: 0 var(--edge);
+  }
+  .field-depths .field-topic,
+  .field-route .field-topic,
+  .field-light .field-topic {
+    min-height: auto;
+  }
+  .field-space .field-topic,
+  .field-orbits .field-topic:nth-child(even) {
+    translate: 0;
+  }
+  .field-cave .field-photo {
+    grid-area: auto;
+    position: relative;
+    top: 0;
+    height: 52svh;
+  }
+  .field-takes > div:nth-child(even) .field-photo {
+    order: 0;
+  }
+  .field-crates .field-topic:nth-child(2),
+  .field-crates .field-topic {
+    padding: 1.66rem;
+    translate: none;
+  }
+  .field-network .field-topic {
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  .field-network .field-index {
+    margin-bottom: 3rem;
+  }
+  .atlas a {
+    min-height: 48svh;
+  }
+  .disciplines .plate,
+  .mission > div:first-child {
+    position: static;
+  }
+  .disciplines .architecture a {
+    min-height: 23svh;
+  }
+  .priorities .use-cases {
+    grid-template-columns: 1fr;
+  }
+  .priorities .use-cases a:first-child .symbol {
+    width: 4.5rem;
+    height: auto;
+  }
+  .priorities .use-cases a:first-child {
+    padding: 2rem;
+    display: flex;
+  }
+  .mission img {
+    width: 7rem;
+  }
+  .story section:nth-child(2) > img {
+    order: 0;
+    width: 45%;
+  }
+  .story section {
+    padding: 3rem 0;
+  }
+  [data-act='balance'] .essays section {
+    gap: 1rem;
+    align-content: center;
+  }
+  [data-act='balance'] .essays section .label::before {
+    font-size: 5.2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .field-topic {
+    display: block;
+  }
+  .field-no {
+    margin-bottom: 1rem;
+  }
+  .field-topic h2:not([class]) {
+    font-size: clamp(1.9rem, 8vw, 2.8rem);
+  }
+  .field-caption p {
+    font-size: clamp(2.45rem, 11.6vw, 3.75rem);
+  }
+  .field-prose,
+  .field-topic p,
+  .field-topic li {
+    overflow-wrap: break-word;
+  }
+  .field-next .action {
+    font-size: clamp(1.7rem, 7.5vw, 2.6rem);
+  }
+  .field-topic ul {
+    max-width: 100%;
+  }
+}
