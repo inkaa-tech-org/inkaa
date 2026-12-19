@@ -52,6 +52,9 @@ export function SeoHead({
       {cspContent && <meta httpEquiv="Content-Security-Policy" content={cspContent} />}
       <title>{title}</title>
       <meta name="description" content={description} />
+      {canonicalPath === '/' && (
+        <meta name="facebook-domain-verification" content="v6hvkdk2wfo1c7933l2zfzxwckgaha" />
+      )}
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       {!noindex && <link rel="canonical" href={canonicalUrl} />}
       <meta name="theme-color" content={SITE_CONFIG.themeColor} />
